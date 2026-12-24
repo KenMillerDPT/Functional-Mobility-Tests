@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Functional Mobility Test Station</title>
+<title>Functional Mobility Testing</title>
 <meta name="apple-mobile-web-app-title" content="Mobility Tests">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0E6F73">
@@ -116,12 +116,26 @@
   .fabitem { border-top:1px solid var(--line); padding:12px 0; }
   .fabitem:first-of-type { border-top:0; }
   .fabitem .nm { font-weight:700; }
+  .backlink { display:inline-flex; align-items:center; min-height:44px; color:var(--accent); font-weight:700; text-decoration:none; font-size:15px; }
+  .backlink:hover { text-decoration:underline; }
+  .backbtn { display:flex; align-items:center; justify-content:center; text-decoration:none; }
   .byline { font-size:13px; color:var(--ink); margin:-6px 0 14px; line-height:1.4; }
   #about h3 { margin:0 0 6px; font-size:15px; }
   #about p { font-size:13px; color:var(--muted); margin:6px 0 0; }
   .chg { color:var(--muted); font-size:14px; margin:4px 0 0; }
   .sessbtns { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:6px; }
   .sessbtns button { min-height:44px; border-radius:10px; border:1px solid var(--line); background:var(--bg); color:var(--ink); font:inherit; font-size:14px; cursor:pointer; padding:0 4px; }
+  .sechead { display:flex; justify-content:space-between; align-items:center; gap:8px; font-weight:700; font-size:16px; margin:18px 0 6px; padding:8px 12px; background:var(--accent-soft); border-radius:10px; }
+  .sechead:first-child { margin-top:8px; }
+  .interp { border-top:1px solid var(--line); margin-top:14px; padding-top:10px; }
+  .interp h3 { font-size:15px; margin:0 0 4px; }
+  .interp .irefs { margin:8px 0 0; padding-left:20px; font-size:14px; color:var(--muted); }
+  .interp .irefs li { margin:6px 0; }
+  .tblwrap { overflow-x:auto; -webkit-overflow-scrolling:touch; margin:6px 0; }
+  .itbl { border-collapse:collapse; width:100%; min-width:520px; font-size:13px; }
+  .itbl th, .itbl td { border:1px solid var(--line); padding:6px 8px; text-align:left; vertical-align:top; }
+  .itbl th { background:var(--accent-soft); font-weight:600; }
+  .itbl td:nth-child(3) { font-weight:600; }
   .timedtag { font-weight:400; color:var(--muted); }
   .fabitem .cue { color:var(--muted); font-size:14px; margin:2px 0 8px; }
   .fabitem .sidelbl { font-size:13px; color:var(--muted); margin:6px 0 3px; }
@@ -147,8 +161,9 @@
 </head>
 <body>
 <main>
-  <h1>Functional mobility test station</h1>
-  <p class="sub">Mobility, balance and endurance tests for older adults. No patient or test data is sent to a server. Sessions you save stay in this browser on this device. Anonymous usage counts (page views and which test tab is used) are collected with GoatCounter, which uses no cookies.</p>
+  <a class="backlink" href="https://kenmillerdpt.github.io/">&larr; All clinical tools</a>
+  <h1>Functional Mobility Testing</h1>
+  <p class="sub">Mobility, balance and endurance tests for older adults. Nothing is sent to a server. Sessions you save stay in this browser on this device.</p>
   <p class="byline">Created by Kenneth L. Miller, PT, DPT, PhD, FNAP<br>Associate Professor, Department of Physical Therapy, MUSC College of Health Professions</p>
 
   <section class="card" id="draftbar" aria-label="Unsaved session found" hidden>
@@ -189,14 +204,27 @@
     </div>
     <div class="row" style="margin-top:10px">
       <div class="field">
-        <label class="lbl" for="height">Height (cm), for 6MWT predicted</label>
+        <label class="lbl" for="height" id="htlbl">Height (cm), for 6MWT predicted</label>
+        <div class="seg" role="group" aria-label="Height units" style="margin-bottom:6px">
+          <button type="button" data-hu="cm" aria-pressed="true">cm</button>
+          <button type="button" data-hu="ftin" aria-pressed="false">ft / in</button>
+        </div>
         <input id="height" type="number" inputmode="decimal" min="100" max="230" placeholder="optional">
+        <div id="htftin" hidden style="display:none;gap:8px">
+          <input id="htft" type="number" inputmode="numeric" min="3" max="7" step="1" placeholder="ft" aria-label="Height, feet" style="min-width:0;flex:1">
+          <input id="htin" type="number" inputmode="decimal" min="0" max="11.9" step="any" placeholder="in" aria-label="Height, inches" style="min-width:0;flex:1">
+        </div>
       </div>
       <div class="field">
-        <label class="lbl" for="weight">Weight (kg), for 6MWT predicted</label>
+        <label class="lbl" for="weight" id="wtlbl">Weight (kg), for 6MWT predicted</label>
+        <div class="seg" role="group" aria-label="Weight units" style="margin-bottom:6px">
+          <button type="button" data-wu="kg" aria-pressed="true">kg</button>
+          <button type="button" data-wu="lb" aria-pressed="false">lb</button>
+        </div>
         <input id="weight" type="number" inputmode="decimal" min="30" max="250" placeholder="optional">
       </div>
     </div>
+    <div class="status" style="margin-top:4px">Enter either unit. Values are converted and stored in cm and kg.</div>
     <div class="btns" style="margin-top:12px"><button class="btn small" id="savesess" type="button">Save session on this device</button></div>
     <div class="status" id="savestatus"></div>
   </section>
@@ -205,7 +233,7 @@
     <summary id="sesssum">Saved sessions (<span id="sesscount">0</span>)</summary>
     <div id="sessbox">
       <div id="sessions"></div>
-      <p class="foot">Kept in this browser on this device for 90 days after you last save, then deleted automatically. No test data is sent to a server. Clearing your browser data also removes them. Change-since-last-visit comparisons use saved sessions with the same initials, the same sex and an age within 2 years.</p>
+      <p class="foot">Kept in this browser on this device for 90 days after you last save, then deleted automatically. Nothing is sent to a server. Clearing your browser data also removes them. Change-since-last-visit comparisons use saved sessions with the same initials, the same sex and an age within 2 years.</p>
     </div>
     <h3 class="sumgrp" style="margin-top:14px">Session files (backup or move to another device)</h3>
     <div class="btns two"><button class="btn small ghost" id="filesave" type="button" hidden>Save session file</button><button class="btn small ghost" id="fileopen" type="button">Open session file</button></div>
@@ -243,15 +271,21 @@
       </div>
     </div>
     <div class="status" id="copystatus"></div>
-    <p class="foot">Cut-offs are screening references, not diagnoses: TUG ≥12 s (CDC STEADI); TUG-cog and TUG-manual are reported as dual-task cost against the standard TUG, with no cut-off; gait speed bands from Fritz &amp; Lusardi 2009, with &lt;1.0 m/s linked to higher risk of adverse outcomes; 5×STS &gt;15 s for recurrent falls (Buatois 2008), age means from Bohannon 2006; 30s chair stand below-average scores from CDC STEADI; 2-minute step and 6-minute walk age ranges are the middle 50% of community-dwelling adults 60 to 94 (Rikli &amp; Jones 1999, 6MWT converted from yards); 6MWT predicted distance and lower limit of normal from Enright &amp; Sherrill 1998; FAB ≤25 of 40 (CSU Fullerton scoring form); FGA ≤22 of 30 (Wrisley &amp; Kumar 2010); DGI under 19 of 24 predicts falls and above 22 marks safe ambulators; Berg Balance Scale under 45 of 56 indicates greater fall risk, with 41 to 56 low, 21 to 40 medium and 0 to 20 high (Berg 1992); FIST has no cut-off (Gorman 2010); Four Square Step Test over 15 s identifies multiple fallers (Dite & Temple 2002); ABC Scale bands under 50, 50 to 80 and over 80 percent with under 67 percent at risk for falling (Powell & Myers 1995; Lajoie & Gallagher 2004); FES-I bands 16 to 19, 20 to 27 and 28 to 64, and Short FES-I bands 7 to 8, 9 to 13 and 14 to 28 (Delbaere et al. 2010); not holding the tandem stance for 10 s on the 4-Stage Balance Test indicates increased fall risk (CDC STEADI); single limb stance under 5 s with eyes open is linked to higher risk of injurious falls (Vellas 1997), with age means of the best of 3 trials from Springer 2007; mCTSIB interpretation follows the Shirley Ryan AbilityLab form; Brief-BESTest has no single cut-off; occiput-to-wall distance above 0 cm is abnormal, with 4 cm or 5 cm used for hyperkyphosis; rib-pelvic distance of 2 fingerbreadths or less as a screen for vertebral fracture (Fukui cohort; National Osteoporosis Foundation materials say under 2); back scratch and chair sit-and-reach use the middle 50% by age and sex (Rikli &amp; Jones 1999); mTBR percentile bands from Stanziano 2010. Confirm against your clinic's protocol.</p>
+    <p class="foot">Cut-offs are screening references, not diagnoses: TUG ≥12 s (CDC STEADI); TUG-cog and TUG-manual are reported as dual-task cost against the standard TUG, with no cut-off; gait speed bands from Fritz &amp; Lusardi 2009, with &lt;1.0 m/s linked to higher risk of adverse outcomes; 5×STS &gt;15 s for recurrent falls (Buatois 2008), age means from Bohannon 2006; 30s chair stand below-average scores from CDC STEADI; 2-minute step and 6-minute walk age ranges are the middle 50% of community-dwelling adults 60 to 94 (Rikli &amp; Jones 1999, 6MWT converted from yards); 6MWT predicted distance and lower limit of normal from Enright &amp; Sherrill 1998; FAB ≤25 of 40 (CSU Fullerton scoring form); Short Physical Performance Battery scoring from the NIA protocol (Guralnik et al. 1994, J Gerontol 49(2):M85-94), with total bands 10 to 12 normal, 7 to 9 mild, 4 to 6 moderate and 0 to 3 severe impairment (eFrailty SPPB tool) and a flag below 10; FGA ≤22 of 30 (Wrisley &amp; Kumar 2010); DGI under 19 of 24 predicts falls and above 22 marks safe ambulators; Berg Balance Scale under 45 of 56 indicates greater fall risk, with 41 to 56 low, 21 to 40 medium and 0 to 20 high (Berg 1992); FIST has no cut-off (Gorman 2010); heel rise reference values from Lunsford and Perry 1995 and the Bohannon 2022 meta-analysis; supine hip extensor manual muscle test grades from Perry et al. 2004; Four Square Step Test over 15 s identifies multiple fallers (Dite & Temple 2002); ABC Scale bands under 50, 50 to 80 and over 80 percent with under 67 percent at risk for falling (Powell & Myers 1995; Lajoie & Gallagher 2004); FES-I bands 16 to 19, 20 to 27 and 28 to 64, and Short FES-I bands 7 to 8, 9 to 13 and 14 to 28 (Delbaere et al. 2010); not holding stage 1, 2 or 3 for 10 s on the 4-Stage Balance Test indicates increased fall risk; single limb stance under 5 s with eyes open is linked to higher risk of injurious falls (Vellas 1997), with age means of the best of 3 trials from Springer 2007; mCTSIB interpretation follows the Shirley Ryan AbilityLab form; Brief-BESTest has no single cut-off applied (Duncan et al. 2013 value listed on its tab); Mini-BESTest has no single cut-off applied; population cut-offs from Magnani et al. 2020 (J Geriatr Phys Ther 43(4):179-184), Yingyongyudha et al. 2016 (J Geriatr Phys Ther 39(2):64-70), Batistela et al. 2023 (Braz J Mot Behav 17(4):126-133), Mak &amp; Auyeung 2013 (J Rehabil Med 45), King et al. 2012 (Parkinsons Dis 2012:375419), Leddy et al. 2011 (J Neurol Phys Ther 35(2):90-97) and Duncan et al. 2013 (Phys Ther 93(4):542-550); minimal detectable change 3.5 points and minimal important change 4 points from Godi et al. 2013 (Phys Ther 93(2):158-167); instrument development by Franchignoni et al. 2010 (J Rehabil Med 42(4):323-331), with instructions and scoring from the OHSU form &copy; 2005&ndash;2013; occiput-to-wall distance above 0 cm is abnormal, with 4 cm or 5 cm used for hyperkyphosis; rib-pelvic distance of 2 fingerbreadths or less as a screen for vertebral fracture (Fukui cohort; National Osteoporosis Foundation materials say under 2); back scratch and chair sit-and-reach use the middle 50% by age and sex (Rikli &amp; Jones 1999); mTBR percentile bands from Stanziano 2010. Confirm against your clinic's protocol.</p>
   </section>
+  <div style="margin:4px 0 12px">
+    <a class="btn small ghost backbtn" href="https://kenmillerdpt.github.io/">&larr; Back to all clinical tools</a>
+    <p class="foot" style="margin:6px 2px 0;text-align:center">Your work is kept as a draft on this device if you leave.</p>
+  </div>
+
   <section class="card" id="about" aria-label="About and disclaimer">
     <h3>About and disclaimer</h3>
     <p><strong>Created by Kenneth L. Miller, PT, DPT, PhD, FNAP</strong>, Associate Professor, Department of Physical Therapy, MUSC College of Health Professions.</p>
     <p>This tool is for educational use and to support the clinical judgment of licensed health professionals. It does not provide medical advice, diagnosis or treatment, and it does not replace professional judgment, the original instruments or your clinic&rsquo;s protocols.</p>
-    <p>Protocols, scoring definitions, reference values and cut-offs are condensed from published sources and may be incomplete or out of date. Confirm them against the original instruments before relying on a result. The author and the Medical University of South Carolina are not responsible for decisions made using this tool.</p>
-    <p>Enter initials only. Do not enter names, birth dates or other identifying information. No patient or test data is sent to a server; saved sessions stay in your browser on your device.</p>
-    <p>Anonymous usage counts are collected with GoatCounter, a service that uses no cookies. They record only page views and which test tab was opened or used. They never include initials, results, notes or any other entry.</p>
+    <p>Protocols, scoring definitions, reference values and cut-offs are condensed from published sources and may be incomplete or out of date. Confirm them against the original instruments before relying on a result.</p>
+    <p>This tool is provided as is, without warranty. The developer assumes no liability for clinical decisions made on the basis of this tool.</p>
+    <p>Kenneth L. Miller is a faculty member at the Medical University of South Carolina (MUSC). His name and affiliation are listed for identification only. This tool is a personal educational resource. It is not an official MUSC website, product, or publication, it has not been reviewed or endorsed by MUSC, and its content does not represent MUSC&rsquo;s official policies, positions, or endorsement.</p>
+    <p>Enter initials only. Do not enter names, birth dates or other identifying information. Nothing is sent to a server; saved sessions stay in your browser on your device.</p>
   </section>
 </main>
 
@@ -462,6 +496,73 @@
   var ABC_ITEMS = ['Walk around the house','Walk up or down stairs','Bend over and pick up a slipper from the front of a closet floor','Reach for a small can off a shelf at eye level','Stand on tiptoes and reach for something above your head','Stand on a chair and reach for something','Sweep the floor','Walk outside the house to a car parked in the driveway','Get into or out of a car','Walk across a parking lot to the mall','Walk up or down a ramp','Walk in a crowded mall where people rapidly walk past you','Are bumped into by people as you walk through the mall','Step onto or off an escalator while holding onto a railing','Step onto or off an escalator while holding parcels so you cannot hold the railing','Walk outside on icy sidewalks'];
   var FESI_ITEMS = ['Cleaning the house (for example sweep, vacuum, dust)','Getting dressed or undressed','Preparing simple meals','Taking a bath or shower','Going to the shop','Getting in or out of a chair','Going up or down stairs','Walking around in the neighborhood','Reaching for something above your head or on the ground','Going to answer the telephone before it stops ringing','Walking on a slippery surface (for example wet or icy)','Visiting a friend or relative','Walking in a place with crowds','Walking on an uneven surface (for example rocky ground, poorly maintained pavement)','Walking up or down a slope','Going out to a social event (for example religious service, family gathering or club meeting)'];
   var SFESI_ITEMS = ['Getting dressed or undressed','Taking a bath or shower','Getting in or out of a chair','Going up or down stairs','Reaching for something above your head or on the ground','Walking up or down a slope','Going out to a social event (for example religious service, family gathering or club meeting)'];
+  var HE_D = [null, null,
+    'Poor: hip stays flexed and the trunk does not lift off the surface, but the leg presses a little on the examiner\u2019s hand, more than the weight of the leg',
+    'Fair: the trunk lifts only slightly or not at all, with a clear pressing force of the leg on the examiner\u2019s hand, or the hip stays flexed more than 30 degrees (45 and 60 degree starts)',
+    'Good: the hip and trunk lift off the surface, but the hip stays somewhat flexed (no more than 30 degrees)',
+    'Normal: the hip and trunk lift off the surface and stay in a straight, extended line throughout the test'];
+  var HE_ITEMS = [
+    { n:'Right hip extensors', cue:'Test the right leg. Hold the position for 5 seconds.', d:HE_D },
+    { n:'Left hip extensors', cue:'Test the left leg. Hold the position for 5 seconds.', d:HE_D }
+  ];
+  var MINI_ITEMS = [
+    { sec:'Anticipatory (sub score out of 6)', n:'Sit to stand', cue:'"Cross your arms across your chest. Try not to use your hands unless you must. Do not let your legs lean against the back of the chair when you stand. Please stand up now." Note the initiation of the movement, the use of the hands on the seat, the thighs, or the thrusting of the arms forward.', d:[
+      'Severe: unable to stand up from the chair without assistance, OR needs several attempts with use of hands',
+      'Moderate: comes to stand WITH use of hands on the first attempt',
+      'Normal: comes to stand without use of hands and stabilizes independently'] },
+    { n:'Rise to toes', timed:true, cue:'"Place your feet shoulder width apart. Place your hands on your hips. Try to rise as high as you can onto your toes. I will count out loud to 3 seconds. Try to hold this pose for at least 3 seconds. Look straight ahead. Rise now." Allow two attempts and score the best attempt. If you suspect the patient is using less than full height, ask them to rise while holding your hands. Make sure the patient looks at a non-moving target 4 to 12 feet away.', d:[
+      'Severe: 3 s or less',
+      'Moderate: heels up, but not full range (smaller than when holding hands), OR noticeable instability for 3 s',
+      'Normal: stable for 3 s with maximum height'] },
+    { n:'Stand on one leg', timed:true, cue:'"Look straight ahead. Keep your hands on your hips. Lift your leg off of the ground behind you without touching or resting your raised leg upon your other standing leg. Stay standing on one leg as long as you can. Look straight ahead. Lift now." Allow two attempts per side and record the seconds, up to 20 s. Stop timing when the hands move off the hips or a foot is put down. Use a non-moving target 4 to 12 feet ahead. Repeat on the other side. Score each side with its longest trial, then use the lower (worse) side for the score.', d:[
+      'Severe: unable',
+      'Moderate: under 20 s',
+      'Normal: 20 s'] },
+    { sec:'Reactive postural control (sub score out of 6)', n:'Compensatory stepping correction: forward', cue:'"Stand with your feet shoulder width apart, arms at your sides. Lean forward against my hands beyond your forward limits. When I let go, do whatever is necessary, including taking a step, to avoid a fall." Stand in front with one hand on each shoulder, with room to step forward. Have the patient lean until the shoulders and hips are in front of the toes, then very suddenly release your support. The test must elicit a step. Be prepared to catch the subject.', d:[
+      'Severe: no step, OR would fall if not caught, OR falls spontaneously',
+      'Moderate: more than one step used to recover equilibrium',
+      'Normal: recovers independently with a single, large step (a second realignment step is allowed)'] },
+    { n:'Compensatory stepping correction: backward', cue:'"Stand with your feet shoulder width apart, arms at your sides. Lean backward against my backward limits. When I let go, do whatever is necessary, including taking a step, to avoid a fall." Stand behind with one hand on each scapula, with room to step backward. Have the patient lean until the shoulders and hips are behind the heels, then very suddenly release your support. The test must elicit a step. Be prepared to catch the subject.', d:[
+      'Severe: no step, OR would fall if not caught, OR falls spontaneously',
+      'Moderate: more than one step used to recover equilibrium',
+      'Normal: recovers independently with a single, large step'] },
+    { n:'Compensatory stepping correction: lateral', cue:'"Stand with your feet together, arms down at your sides. Lean into my hand beyond your sideways limit. When I let go, do whatever is necessary, including taking a step, to avoid a fall." Stand to the side with one hand on the side of the pelvis. Have the patient lean the whole body into your hand until the midline of the pelvis is over the right (or left) foot, then suddenly release your hold. Test both sides and use the side with the lowest score. Be prepared to catch the subject.', d:[
+      'Severe: falls, or cannot step',
+      'Moderate: several steps to recover equilibrium',
+      'Normal: recovers independently with 1 step (crossover or lateral OK)'] },
+    { sec:'Sensory orientation (sub score out of 6)', n:'Stance (feet together), eyes open, firm surface', timed:true, cue:'"Place your hands on your hips. Place your feet together until almost touching. Look straight ahead. Be as stable and still as possible, until I say stop." Record the time up to 30 s. Make sure the patient looks at a non-moving target 4 to 12 feet away.', d:[
+      'Severe: unable',
+      'Moderate: under 30 s',
+      'Normal: 30 s'] },
+    { n:'Stance (feet together), eyes closed, foam surface', timed:true, cue:'"Step onto the foam. Place your hands on your hips. Place your feet together until almost touching. Be as stable and still as possible, until I say stop. I will start timing when you close your eyes." Use medium-density foam (Temper T41), 4 inches thick. Assist the patient onto the foam, record the time up to 30 s, have them step off between trials, and flip the foam over between trials so it keeps its shape.', d:[
+      'Severe: unable',
+      'Moderate: under 30 s',
+      'Normal: 30 s'] },
+    { n:'Incline, eyes closed', timed:true, cue:'"Step onto the incline ramp. Please stand on the incline ramp with your toes toward the top. Place your feet shoulder width apart and have your arms down at your sides. I will start timing when you close your eyes." Aid the patient onto the ramp. Once the eyes close, begin timing and record the time up to 30 s. Note if there is excessive sway.', d:[
+      'Severe: unable',
+      'Moderate: stands independently under 30 s, OR aligns with the surface',
+      'Normal: stands independently 30 s and aligns with gravity'] },
+    { sec:'Dynamic gait (sub score out of 10)', n:'Change in gait speed', cue:'"Begin walking at your normal speed. When I tell you \u2018fast\u2019, walk as fast as you can. When I say \u2018slow\u2019, walk very slowly." Allow 3 to 5 steps at normal speed, then say "fast". After 3 to 5 fast steps, say "slow". Allow 3 to 5 slow steps before the patient stops walking.', d:[
+      'Severe: unable to achieve a significant change in walking speed AND signs of imbalance',
+      'Moderate: unable to change walking speed OR signs of imbalance',
+      'Normal: significantly changes walking speed without imbalance'] },
+    { n:'Walk with head turns, horizontal', cue:'"Begin walking at your normal speed. When I say \u2018right\u2019, turn your head and look to the right. When I say \u2018left\u2019, turn your head and look to the left. Try to keep yourself walking in a straight line." Let the patient reach normal speed, then give the commands "right, left" every 3 to 5 steps. Score a problem in either direction. If the patient has severe cervical restrictions, allow combined head and trunk movements.', d:[
+      'Severe: performs head turns with imbalance',
+      'Moderate: performs head turns with reduction in gait speed',
+      'Normal: performs head turns with no change in gait speed and good balance'] },
+    { n:'Walk with pivot turns', cue:'"Begin walking at your normal speed. When I tell you to \u2018turn and stop\u2019, turn as quickly as you can, face the opposite direction, and stop. After the turn, your feet should be close together." Demonstrate a pivot turn. Once the patient is walking at normal speed, say "turn and stop". Count the number of steps from "turn" until the patient is stable. Imbalance may show as a wide stance, extra stepping or trunk motion.', d:[
+      'Severe: cannot turn with feet close at any speed without imbalance',
+      'Moderate: turns with feet close SLOW (4 or more steps) with good balance',
+      'Normal: turns with feet close FAST (3 or fewer steps) with good balance'] },
+    { n:'Step over obstacles', cue:'"Begin walking at your normal speed. When you get to the box, step over it, not around it, and keep walking." Place a box 9 inches (23 cm) high 10 feet from where the patient starts walking. Two shoeboxes taped together work well.', d:[
+      'Severe: unable to step over the box OR steps around the box',
+      'Moderate: steps over the box but touches it, OR displays cautious behavior by slowing gait',
+      'Normal: able to step over the box with minimal change of gait speed and with good balance'] },
+    { n:'Timed Up and Go with dual task', timed:true, cue:'3 meter walk. TUG: "When I say \u2018Go\u2019, stand up from the chair, walk at your normal speed across the tape on the floor, turn around, and come back to sit in the chair." Dual task: "Count backwards by threes starting at ___. When I say \u2018Go\u2019, stand up from the chair, walk at your normal speed across the tape on the floor, turn around, and come back to sit in the chair. Continue counting backwards the entire time." Time from "Go" until the buttocks hit the chair bottom and the back is against the chair; the chair must be firm and armless. While seated, find how fast and accurately the patient counts backward by threes from a number between 100 and 90, then give a different number for the test. Score the dual task as affecting counting or walking if speed slows more than 10% from the TUG, or if there are new signs of imbalance. If gait speed slows more than 10% between the TUG and the dual-task TUG, decrease the score by one point.', d:[
+      'Severe: stops counting while walking OR stops walking while counting',
+      'Moderate: dual task affects either counting OR walking (more than 10%) compared with the TUG without the dual task',
+      'Normal: no noticeable change in sitting, standing or walking while counting backward, compared with the TUG without the dual task'] }
+  ];
   var TESTS = {
     tug:  { tab:'TUG', name:'Timed Up and Go', unit:'s', kind:'watch',
       protocol:[
@@ -537,14 +638,44 @@
         'Stop the clock if the arms uncross, the raised foot moves toward or away from the stance leg or touches the floor, the stance foot shifts, an eyes-closed trial opens the eyes, or the time limit is reached (45 s in the normative study; 30 s is also common).',
         'Three trials for each leg and condition, with rest between trials to avoid fatigue. The best trial is used. Pick the stopwatch limit that matches your protocol and use it consistently.',
         'Use a gait belt and guard closely, especially with eyes closed.'] },
+    hrt: { tab:'Heel rise', name:'Single-leg heel rise test', unit:'reps', kind:'measure', mUnit:'reps', mStep:'1', mLabel:'repetitions completed', sides:['Right leg','Left leg'], pace:true,
+      protocol:[
+        'Patient stands barefoot on a firm, level surface on one leg, with the other knee bent so that foot is off the floor. Light fingertip support on a wall or the examiner is allowed for balance, not for lifting.',
+        'Patient raises the heel as high as possible, at least halfway through the full range, with the knee straight, and lowers it under control. Lunsford and Perry (1995) used a metronome at 30 beats per minute, one heel rise every 2 seconds. Use the pace beeper below.',
+        'Count the complete repetitions. Stop at 25 if testing to the Lunsford and Perry criterion, or sooner if the patient cannot keep the pace or height, bends the knee, or needs more than light support.',
+        'Test each leg. Protocols differ between studies (pace, height, surface and support), so compare results only with data from the same protocol and repeat the test the same way each time.',
+        'Guard closely.'] },
+    hipext: { tab:'Hip ext (supine)', name:'Supine hip extensor test (manual muscle test)', unit:'grade', kind:'rubric', scores:[2,3,4,5], items:HE_ITEMS, cd:[5], cdv:'hold',
+      protocol:[
+        'Patient lies supine on a firm, flat surface with the hands folded on the chest or abdomen and both legs straight. The examiner stands at the foot of the table and holds the tested leg in hip flexion with the knee straight.',
+        'Starting position: Perry et al. (2004) set the heel at least 90 cm above the surface. A later study (Rungsawat and Ratanapinunchai 2015) found that starting at 45 degrees of hip flexion agreed best with the prone test. Use one starting position and record it in extra observations.',
+        'Say: "Press your leg down onto my hand, lock your hip, and lift your hips and trunk off the surface so your leg and trunk make a straight line. Hold for 5 seconds." Allow one practice, and rest about 1 minute between legs.',
+        'Grades 2 to 5 only, with no plus or minus. Definitions are condensed from Perry et al., Arch Phys Med Rehabil 2004;85:1345-50, as described by Rungsawat and Ratanapinunchai 2015. This test does not grade below 2. Check the original for the full criteria.',
+        'The movement uses the back and abdominal muscles as well as the hip extensors, and trunk rotation can compensate. Watch for rotation and repeat the test if you see it.',
+        'Guard closely.'] },
+    sppb: { tab:'SPPB', name:'Short Physical Performance Battery (SPPB)', unit:'/ 12', kind:'sppb',
+      interp:[
+        'Total score 0 to 12: 10 to 12 normal, 7 to 9 mild impairment, 4 to 6 moderate impairment and 0 to 3 severe impairment (eFrailty SPPB tool, Harvard Hebrew SeniorLife). This tool flags a total below 10.',
+        'The battery was developed by Guralnik et al. (J Gerontol 1994;49(2):M85-94). Guralnik et al. (N Engl J Med 1995;332(9):556-61) linked lower scores to later disability.'],
+      protocol:[
+        'Three timed components: standing balance (0 to 4 points), a timed walk over 4 m or 3 m (0 to 4; the gait speed component) and five chair stands (0 to 4). The total is 0 to 12. Administration and scoring follow the NIA SPPB protocol as shown on the Shirley Ryan AbilityLab SPPB score tool and the eFrailty SPPB tool; check them for the full wording.',
+        'Balance: the patient stands unassisted, with no cane or walker. Explain and demonstrate each stance. Stand close with minimal support, release when timing begins, say "Ready, begin" and time up to 10 s. Stop if the patient steps out of position or grabs support. Each stance must be held for 10 s to go on to the next one. If a stance is not held for 10 s, the balance test ends.',
+        'Side-by-side stand, feet together: 10 s scores 1 point. If not held for 10 s, score 0 and end the balance tests.',
+        'Semi-tandem stand, heel of one foot touching the big toe of the other (either foot forward): 10 s scores 1 point. If not held for 10 s, score 0 and do not do the tandem stand.',
+        'Tandem stand, heel of one foot in front of and touching the toes of the other (either foot forward): 10 s scores 2 points, 3 to 9.99 s scores 1 point, under 3 s scores 0.',
+        'Timed walk (the gait speed component): choose a 4 m or a 3 m course and use the same one at every visit. This records the time in seconds to walk the course at the patient\u2019s usual pace. It is a walking time, not a speed, and the test does not ask for a fast or a slow walk. The patient starts with both feet at the start line and uses their usual walking aid if they have one (record it). Say "Walk at your usual speed all the way past the end line," then "Ready, begin." Time until one foot fully crosses the end line. Do two walks and use the faster (shorter) time. Unable to walk scores 0.',
+        'Walk time points. 4 m: over 8.70 s = 1; 6.21 to 8.70 s = 2; 4.82 to 6.20 s = 3; under 4.82 s = 4. 3 m: over 6.52 s = 1; 4.66 to 6.52 s = 2; 3.62 to 4.65 s = 3; under 3.62 s = 4.',
+        'Chair stands: first check that it is safe, then have the patient stand once from the chair with arms folded across the chest. If they need their arms, score 0 and end the test. If they stand without arms, they do five consecutive stands as fast as possible with arms folded. Start timing on "Ready? Stand" and stop when fully upright after the fifth stand. Stop early if the patient uses their arms, it is unsafe, they cannot continue, or 60 s passes. Unable to finish, or over 60 s, scores 0.',
+        'Chair stand points: 16.70 s or more = 1; 13.70 to 16.69 s = 2; 11.20 to 13.69 s = 3; 11.19 s or less = 4.',
+        'Tap a row, run the stopwatch, and the time fills in. You can also type a time. The stopwatch starts for the row you selected. Balance stances stop automatically at 10 s, because scoring ends there. The walks and the five chair stands run until you tap Stop (the stopwatch stops itself at 60 s, the chair stand limit). If the patient already did the 4-Stage Balance Test, you can copy those stage 1 to 3 times into the balance rows, and if they did the 5\u00D7 sit to stand, you can copy that time into the chair stand row. The tool asks first and never copies on its own.'] },
     fsb: { tab:'4-Stage', name:'4-Stage Balance Test', unit:'stages', kind:'fsb',
+      interp:['Not being able to hold stage 1, 2 or 3 (feet side by side, semi-tandem or tandem) for 10 seconds indicates increased risk of falling.'],
       protocol:[
         'Equipment: a stopwatch. Four standing positions get progressively harder. The patient does not use an assistive device and keeps their eyes open.',
         'Describe and demonstrate each position. Stand next to the patient, hold their arm and help them into the correct foot position. When they are steady, let go but stay ready to catch them.',
         'Say: "Try to stand in each position for 10 seconds. You can hold your arms out or move your body to help keep your balance, but do not move your feet. Hold this position until I tell you to stop." Say "Ready, begin," start timing, and say "Stop" at 10 seconds.',
         'Positions: 1) feet side by side; 2) semi-tandem, instep of one foot touching the big toe of the other; 3) tandem, one foot in front of the other with heel touching toe; 4) stand on one foot.',
         'If the patient holds a position for 10 seconds without moving the feet or needing support, go on to the next. If not, stop the test.',
-        'Not holding the tandem stance for 10 seconds indicates increased fall risk (CDC STEADI).',
         'Use a gait belt and guard closely.'] },
     fsst: { tab:'4-Square', name:'Four Square Step Test (FSST)', unit:'s', kind:'watch',
       protocol:[
@@ -582,10 +713,12 @@
         'Eyes-closed, foam, jump and pull items carry more fall risk. Guard closely and stop if the patient is unsafe.'] },
     bb: { tab:'Brief-BEST', name:'Brief-BESTest', unit:'/ 24', kind:'bb',
       protocol:[
-        'Eight scored items, each 0 to 3 (maximum 24). The one-leg and lateral stepping items are scored on each side.',
-        'The Brief-BESTest scoring form may not be reproduced without the authors\u2019 permission, so the scoring descriptions are not shown here. Score each item from your copy of the form (Padgett et al., Phys Ther 2012), then tap the score.',
-        'Equipment: stopwatch, foam pad, chair for the TUG, a ruler or tape for the reach item, gait belt.',
-        'Guard closely during the eyes-closed, one-leg and push-and-release items.'] },
+        'Eight items in six sections, each scored 0 to 3 (maximum 24). The one-leg and lateral stepping items are scored on each side. Item 2 asks for two reach attempts: record the best reach in cm or inches on your own record.',
+        'Instructions and scoring definitions are from the Brief-BESTest scoring form (Padgett et al., Phys Ther 2012;92(9):1197-1207, appendix p. 1207). Each item shows its instructions and the definition of every score, 3 (best) to 0 (worst). Tap the score that fits.',
+        'Footwear: flat heel, or shoes and socks off. In this test, \u201Cinstability\u201D means using more than an ankle strategy to maintain balance (for example, a hip strategy).',
+        'Equipment: stopwatch, foam pad, chair for the Timed Up and Go, a ruler or tape for the reach item, gait belt.',
+        'Guard closely during the eyes-closed, one-leg and push-and-release items.'],
+      interp:['<p class="foot" style="margin:6px 0">Published cut-offs are references, not diagnoses. Scores are out of 24.</p><div class="tblwrap"><table class="itbl"><thead><tr><th>Source</th><th>Population or purpose</th><th>Cut-off</th><th>Sens. / spec.</th></tr></thead><tbody><tr><td>Duncan et al. 2013, Phys Ther 93(4):542-550</td><td>Parkinson disease, fall prediction (prospective, 6 and 12 months)</td><td>11 of 24</td><td>71% / 87% (6 mo)<br>53% / 93% (12 mo)</td></tr></tbody></table></div>'] },
     owd: { tab:'OWD', name:'Occiput-to-wall distance', unit:'cm', kind:'measure', mUnit:'cm', mStep:'0.1', mLabel:'distance in cm',
       protocol:[
         'Patient stands with heels, buttocks and upper back against a wall, as tall and straight as they can, looking straight ahead with the chin level.',
@@ -593,11 +726,12 @@
         'Measure the horizontal distance from the back of the head (occiput) to the wall with a ruler or tape. 0 cm means the head touches the wall.',
         'Take three measurements and the mean is used.'] },
     rpd: { tab:'Rib-pelvic', name:'Rib-pelvic distance', unit:'fingerbreadths', kind:'measure', mUnit:'fingerbreadths', mStep:'0.5', mLabel:'fingerbreadths', sides:['Right side','Left side'],
+      interp:['A distance of 2 fingerbreadths or less is a positive screen for a vertebral fracture, most likely lumbar, in some studies. It is a screening sign, not a diagnosis.'],
       protocol:[
         'Patient stands relaxed and upright. Stand behind them.',
         'Place your fingers in the space between the lowest rib and the top of the pelvis (iliac crest), in the mid-axillary line along the side of the trunk.',
         'Count how many fingerbreadths fit in that space, to the nearest half. Enter one value for each side.',
-        'The smallest value is used. A distance of 2 fingerbreadths or less is a positive screen for a vertebral fracture, most likely lumbar, in some studies. It is a screening sign, not a diagnosis.'] },
+        'The smallest value is used.'] },
     bs: { tab:'Back scratch', name:'Back scratch test', unit:'in', kind:'measure', mUnit:'in', mStep:'0.5', mLabel:'distance in inches', signed:true, signLabels:['Short of touching (\u2212)','Overlap (+)'],
       protocol:[
         'Patient stands. One hand goes over the same-side shoulder and reaches down the middle of the back, palm toward the body and fingers down.',
@@ -640,6 +774,15 @@
         'Grading rule on the form: record the lowest category that applies. Points are deducted when time or distance is not met, supervision is needed, or the patient touches an external support or is assisted.',
         'Leave the choice of leg to stand on and how far to reach to the patient. Poor judgment lowers the score.',
         'Guard closely, especially for eyes-closed, feet-together, turning and one-leg items.'] },
+    mini: { tab:'Mini-BEST', name:'Mini-BESTest', unit:'/ 28', kind:'rubric', max:2, items:MINI_ITEMS, cd:[3,20,30], cdv:'hold',
+      interp:['<p class="foot" style="margin:6px 0">Published cut-offs differ by population and are references, not diagnoses. Scores are out of 28 unless stated. One row per article.</p><div class="tblwrap"><table class="itbl"><thead><tr><th>Source</th><th>Population or purpose</th><th>Cut-off</th><th>Sens. / spec.</th></tr></thead><tbody><tr><td>Magnani et al. 2020, J Geriatr Phys Ther 43(4):179-184</td><td>Community-dwelling older adults, by age</td><td>Age 60&ndash;69: 25<br>Age 70&ndash;79: 23<br>Age 80&ndash;89: 22<br>Age 90 and older: 17</td><td>&ndash;</td></tr><tr><td>Yingyongyudha et al. 2016, J Geriatr Phys Ther 39(2):64-70</td><td>Older adults with a fall in the past 12 months</td><td>16</td><td>85% / 75%</td></tr><tr><td>Batistela et al. 2023, Braz J Mot Behav 17(4):126-133</td><td>Community-dwelling women, by age</td><td>Age 65&ndash;69: 26<br>Age 70&ndash;74: 24<br>Age 75 and older: 24</td><td>&ndash;</td></tr><tr><td>Mak &amp; Auyeung 2013, J Rehabil Med 45</td><td>Parkinson disease, recurrent fallers over 6 months</td><td>Below 19</td><td>79% / 67%</td></tr><tr><td>King et al. 2012, Parkinsons Dis 2012:375419</td><td>Parkinson disease, without vs with postural response deficits (Hoehn &amp; Yahr 3&ndash;4)</td><td>Above 21</td><td>89% / 81%</td></tr><tr><td>Leddy et al. 2011, J Neurol Phys Ther 35(2):90-97</td><td>Parkinson disease, fallers. 32-point bilateral version, not comparable to the 28-point total</td><td>20 of 32 or below</td><td>&ndash;</td></tr><tr><td>Duncan et al. 2013, Phys Ther 93(4):542-550</td><td>Parkinson disease, fall prediction (prospective, 6 and 12 months). 32-point version, not comparable to the 28-point total</td><td>20 of 32</td><td>86% / 78% (6 mo)<br>62% / 74% (12 mo)</td></tr><tr><td>Godi et al. 2013, Phys Ther 93(2):158-167</td><td>Balance disorders, change over time</td><td>Minimal detectable change (95% confidence): 3.5 points<br>Minimal important change: 4 points</td><td>&ndash;</td></tr></tbody></table></div>'],
+      protocol:[
+        'Fourteen items in four sections (anticipatory, reactive postural control, sensory orientation, dynamic gait), each scored 0 to 2, with a maximum of 28. Sub scores are out of 6, 6, 6 and 10. Instructions and scoring are from the Mini-BESTest form, \u00A9 2005\u20132013 Oregon Health &amp; Science University (revised 3/8/13).',
+        'Subject conditions: test with flat-heeled shoes OR with shoes and socks off.',
+        'Equipment: Temper foam (also called T-foam) 4 inches thick, medium density (T41 firmness rating); a chair without arm rests or wheels; an incline ramp; a stopwatch; a box 9 inches (23 cm) high; and a 3 meter distance measured and marked on the floor with tape from the chair.',
+        'Scoring: 0 is the lowest level of function and 2 is the highest. If the subject must use an assistive device for an item, score that item one category lower. If the subject requires physical assistance for an item, score it 0.',
+        'Item 3 (stand on one leg) and item 6 (lateral stepping correction): include only the score for one side in the total, the worse side. For item 3, use the best time of the 2 trials for each side.',
+        'Item 14: if gait slows by more than 10% between the TUG without and with the dual task, decrease the item score by one point.'] },
     fist: { tab:'FIST', name:'Function in Sitting Test (FIST)', unit:'/ 56', kind:'rubric', max:4, items:FIST_ITEMS, cd:[30], cdv:'hold',
       protocol:[
         'Fourteen sitting tasks, each scored 0 to 4 with one shared scoring key (maximum 56). Developed for adults with sitting balance problems after stroke.',
@@ -711,14 +854,30 @@
       'Recovers independently with only one step'] }
   ];
   var BB_ITEMS = [
-    { n:'Hip/trunk lateral strength', timed:true, cue:'Side-lying hip abduction hold, up to 10 s, keeping the trunk vertical. One score covers both hips.' },
-    { n:'Functional reach forward', cue:'Arms forward, reach as far as possible without lifting the heels or rotating the trunk. Record the best reach.' },
-    { n:'Stand on one leg, left', timed:true, cue:'Hands on hips, up to 30 s. Test the left side.' },
-    { n:'Stand on one leg, right', timed:true, cue:'Hands on hips, up to 30 s. Test the right side.' },
-    { n:'Compensatory stepping, lateral, left', cue:'Feet nearly together, lean into the examiner\u2019s hands, which are then released. Observe the stepping response on the left side.' },
-    { n:'Compensatory stepping, lateral, right', cue:'Same task, observing the stepping response on the right side.' },
-    { n:'Stand on foam, eyes closed', timed:true, cue:'Hands on hips, eyes closed on a foam pad, timed up to 30 s.' },
-    { n:'Timed Up and Go', cue:'Timed TUG. Use the TUG tab to time it.' }
+    { n:'Hip/trunk lateral strength', sec:'Section 1. Biomechanical constraints', timed:true,
+      cue:'\u201CRest fingertips in my hands while you lift your leg to the side and hold, keep trunk vertical. You will hold for 10 s.\u201D Count 10 s and watch for a straight knee. If the patient uses moderate force on your hands, score as \u201Cwithout keeping trunk vertical.\u201D',
+      d:{ 3:'Normal: 10 s with trunk vertical (bilateral)', 2:'Mild: 10 s without trunk vertical (bilateral)', 1:'Moderate: 1 hip abducts with trunk vertical', 0:'Severe: neither hip, 10 s and vertical or not vertical (cannot abduct either hip for 10 s, with or without trunk vertical)' } },
+    { n:'Functional reach forward', sec:'Section 2. Stability limits',
+      cue:'\u201CStand normally; lift both arms straight in front of you; reach as far forward as you can with arms parallel to the ruler without lifting your heels.\u201D 2 attempts. Observe that the patient does not lift the heels, rotate the trunk or protract the scapula. Watch for vertical initial alignment. Record the best reach.',
+      d:{ 3:'&gt; 32 cm (12.5 in)', 2:'16.5\u201332 cm (6.5\u201312.5 in)', 1:'&lt; 16.5 cm (6.5 in)', 0:'No measurable lean (or must be caught)' } },
+    { n:'Stand on one leg, left', sec:'Section 3. Transitions: anticipatory postural adjustment', timed:true,
+      cue:'\u201CLook ahead; hands must stay on hips; bend one leg behind you; stand on 1 leg as long as you can for up to 30 s. Do not let your lifted leg touch the other leg.\u201D Allow 2 attempts and record the best attempt, up to 30 s. Stop timing if the hands come off the hips, the leg touches the floor or the leg touches the supporting leg. Test the left side.',
+      d:{ 3:'Normal: stable &gt; 20 s', 2:'Trunk motion OR 10\u201320 s', 1:'Stand 2\u201310 s', 0:'Unable' } },
+    { n:'Stand on one leg, right', timed:true,
+      cue:'Same instructions and scoring. Test the right side.',
+      d:{ 3:'Normal: stable &gt; 20 s', 2:'Trunk motion OR 10\u201320 s', 1:'Stand 2\u201310 s', 0:'Unable' } },
+    { n:'Compensatory stepping, lateral, left', sec:'Section 4. Reactive postural response',
+      cue:'\u201CStand with feet nearly together; lean into my hands; I will remove my hands; do whatever necessary to keep balance, trying to take 1 step.\u201D Stand next to and behind the participant. Place your hand on the greater trochanter and brace yourself to hold the person\u2019s weight shifted to the supported leg. Test the left side.',
+      d:{ 3:'Recovers with 1 side/crossover step', 2:'Several steps to recover independently', 1:'Steps but needs assist to prevent fall', 0:'No step OR falls' } },
+    { n:'Compensatory stepping, lateral, right',
+      cue:'Same instructions and scoring. Test the right side.',
+      d:{ 3:'Recovers with 1 side/crossover step', 2:'Several steps to recover independently', 1:'Steps but needs assist to prevent fall', 0:'No step OR falls' } },
+    { n:'Stand on foam, eyes closed', sec:'Section 5. Sensory orientation', timed:true,
+      cue:'\u201CStand on foam with your eyes closed, your hands on your hips, and your feet close but not touching. Start by looking straight ahead, and I will start timing when you close your eyes. Stay as stable as possible and try to keep your eyes closed for the entire time. The goal is 30 s.\u201D Two trials, if necessary. The patient must step off the foam between trials.',
+      d:{ 3:'30 s stable', 2:'30 s unstable', 1:'&lt; 30 s', 0:'Unable' } },
+    { n:'Timed Up and Go', sec:'Section 6. Stability in gait', timed:true,
+      cue:'\u201CWhen I say \u2018go,\u2019 stand up and walk quickly but safely to the tape, turn, and walk back and sit in chair.\u201D Start with the back against the chair. Stop timing when the buttocks hit the chair. The chair should have arms to push from, if necessary. Imbalance might include trips, lateral or backward stumbles, or crossovers.',
+      d:{ 3:'Fast, &lt; 11 s, good balance', 2:'Slow, &gt; 11 s, good balance', 1:'Fast, &lt; 11 s, imbalance', 0:'Slow, &gt; 11 s, imbalance' } }
   ];
   var BB_SECTIONS = [
     { n:'Biomechanical', items:[0], max:3 }, { n:'Stability limits', items:[1], max:3 },
@@ -735,14 +894,14 @@
   function newCt(){ return [[null,null,null],[null,null,null],[null,null,null],[null,null,null]]; }
   function newForm(){ return { lap:'30', hr0:'', hr1:'', sp0:'', sp1:'', b0:'', b1:'' }; }
   var GROUPS = [
-    { n:'Functional mobility', keys:['tug','tugcog','tugman'] },
+    { n:'Functional mobility', keys:['tug','tugcog','tugman','sppb'] },
     { n:'Gait', keys:['gait','fga','dgi'] },
-    { n:'Lower-extremity strength and power', keys:['sts','cst'] },
+    { n:'Lower-extremity strength and power', keys:['sts','cst','hrt','hipext'] },
     { n:'Aerobic endurance', keys:['step2','mwt'] },
     { n:'Balance', subs:[
       { n:'Screens', keys:['fsb','sls'] },
       { n:'Static', keys:['ctsib','berg','fist'] },
-      { n:'Dynamic', keys:['fsst','fab','bb'] } ] },
+      { n:'Dynamic', keys:['fsst','fab','bb','mini'] } ] },
     { n:'Balance confidence / fear of falling', keys:['abc','fesi','sfesi'] },
     { n:'Posture and flexibility', keys:['owd','rpd','bs','csr','mtbr'] }
   ];
@@ -751,11 +910,11 @@
   function todayStr(){ var d = new Date(), p = function(n){ return (n < 10 ? '0' : '') + n; }; return d.getFullYear() + '-' + p(d.getMonth()+1) + '-' + p(d.getDate()); }
   function blankData(){
     return { age:'', sex:'', height:'', weight:'', device:'', gaitDist:4, code:'', visit:todayStr(),
-      tug:[], tugcog:[], tugman:[], gait:[], sts:[], cst:[], step2:[], owd:[], rpd:[], bs:[], csr:[], mtbr:[], fsst:[], fsb:[null,null,null,null],
-      abc:newRub(16), fesi:newRub(16), sfesi:newRub(7), fab:newFab(), fga:newRub(10), dgi:newRub(8), berg:newRub(14), fist:newRub(14), bb:newBB(), ctsib:newCt(), sls:newCt(), mwt:null, mwtForm:newForm() };
+      tug:[], tugcog:[], tugman:[], gait:[], sts:[], cst:[], step2:[], owd:[], rpd:[], bs:[], csr:[], mtbr:[], fsst:[], hrt:[], hipext:newRub(2), fsb:[null,null,null,null], sppb:[null,null,null,null,null,null,null,null,null,null],
+      abc:newRub(16), fesi:newRub(16), sfesi:newRub(7), fab:newFab(), fga:newRub(10), dgi:newRub(8), berg:newRub(14), fist:newRub(14), mini:newRub(14), bb:newBB(), ctsib:newCt(), sls:newCt(), mwt:null, mwtForm:newForm() };
   }
   var SNAP_KEYS = Object.keys(blankData());
-  var S = Object.assign(blankData(), { active:'tug', gaitMode:'comfortable', cogNum:0, ctSel:[0,0], slsSel:[0,0], fsbSel:0, side:{}, sign:{} });
+  var S = Object.assign(blankData(), { active:'tug', gaitMode:'comfortable', cogNum:0, ctSel:[0,0], slsSel:[0,0], fsbSel:0, sppbSel:0, bbSel:0, bbTime:[null,null,null,null,null,null,null,null], sppbNo:false, fsbNo:false, sppbNo2:false, stsNo:false, hunit:'kg', side:{}, sign:{} });
   var F = { id:0, t0:0, dur:0 };
   var M = { mode:'idle', t0:0, raf:0, laps:0, rests:0, lastMin:0, warned:false };
   var T = { mode:'idle', t0:0, raf:0, pending:null, count:0, audio:null, wake:null };
@@ -847,17 +1006,26 @@
     var st = $('#cdstatus'); if (st) st.textContent = 'Timing up to ' + d + ' s\u2026';
     F.id = setInterval(cdTick, 100); cdTick();
   }
-  function cdHtml(presets, variant){
+  function cdHtml(presets, variant, labels, note){
     var h = '<div class="cddisp" id="cddisp" aria-live="off">0.0</div>';
     h += '<div class="cdrow" style="grid-template-columns:repeat(' + (presets.length + 1) + ',1fr)">';
-    presets.forEach(function(p){ h += '<button type="button" data-cd="' + p + '">' + (variant === 'timer' ? 'Start timer' : 'Start ' + (p >= 60 ? (p / 60) + ' min' : p + ' s') + ' hold') + '</button>'; });
+    presets.forEach(function(p){ h += '<button type="button" data-cd="' + p + '">' + (labels && labels[p] ? labels[p] : (variant === 'timer' ? 'Start timer' : 'Start ' + (p >= 60 ? (p / 60) + ' min' : p + ' s') + ' hold')) + '</button>'; });
     h += '<button type="button" id="cdstop">Stop</button></div>';
-    h += '<div class="status" style="text-align:center" id="cdstatus">' + (variant === 'timer'
+    h += '<div class="status" style="text-align:center" id="cdstatus">' + (note ? note : variant === 'timer'
       ? 'Stopwatch for timed walks and turns. Stop it when the patient finishes; it beeps at ' + presets[0] + ' s.'
       : 'Stopwatch for held positions. Stop it when the patient loses the position; it beeps at the time limit.') + '</div>';
     return h;
   }
-  function onHoldDone(sec){ if (S.active === 'ctsib') ctRecord(sec); else if (S.active === 'sls') slsRecord(sec); else if (S.active === 'fsb') fsbRecord(sec); }
+  function onHoldDone(sec){ if (S.active === 'ctsib') ctRecord(sec); else if (S.active === 'sls') slsRecord(sec); else if (S.active === 'fsb') fsbRecord(sec); else if (S.active === 'sppb') sppbRecord(sec); else if (S.active === 'bb') bbRecord(sec); }
+
+  /* ---------- pace beeper (heel rise) ---------- */
+  var P = { id:0 };
+  function paceStop(){ if (P.id) { clearInterval(P.id); P.id = 0; } }
+  function paceStart(ms){
+    prepAudio(); paceStop(); beep(800, 80);
+    P.id = setInterval(function(){ beep(800, 80); }, ms);
+    var st = $('#pacestatus'); if (st) st.textContent = 'Beeping every ' + (ms / 1000) + ' s. One heel rise per beep.';
+  }
 
   /* ---------- 6-minute walk timer ---------- */
   function lapLen(){ var v = parseFloat(S.mwtForm.lap); return v > 0 ? v : 30; }
@@ -940,6 +1108,11 @@
       var bandTxt = sum >= 41 ? 'low fall risk' : sum >= 21 ? 'medium fall risk' : 'high fall risk';
       txt = (flag ? 'Under 45, associated with a greater risk of falling. ' : '45 or above. ') + 'Band: ' + bandTxt + ' (41 to 56 low, 21 to 40 medium, 0 to 20 high; Berg et al. 1992).';
     }
+    else if (k === 'mini') {
+      nocut = true;
+      var subs = [['Anticipatory',0,3,6],['Reactive postural control',3,6,6],['Sensory orientation',6,9,6],['Dynamic gait',9,14,10]].map(function(g){ var t = 0; for (var q = g[1]; q < g[2]; q++) t += S[k][q].a; return g[0] + ' ' + t + '/' + g[3]; }).join('; ');
+      txt = 'Sub scores: ' + subs + '. No single cut-off is applied, because published fall-risk cut-offs depend on the population and age. See the reference cut-offs below. Minimal detectable change is 3.5 points and minimal important change is 4 points in people with balance disorders (Godi et al. 2013). Compare with earlier scores.';
+    }
     else { nocut = true; txt = 'No single cut-off is applied. Compare with earlier scores (Gorman et al. 2010).'; }
     return { n:1, val: sum + ' / ' + mx + (full ? '' : ' (partial)'), flag: full && flag, nonorm: !full || nocut, tag: full ? 'No cut-off' : 'Incomplete', text: txt };
   }
@@ -971,11 +1144,124 @@
     var flag = false, txt;
     if (failedAt >= 0 && failedAt <= 2) {
       flag = true;
-      txt = failedAt === 2 ? 'Could not hold the tandem stance for 10 s: increased risk of falling (CDC STEADI).'
-                           : 'Did not progress to the tandem stance because stage ' + (failedAt + 1) + ' was not held 10 s: increased risk of falling (CDC STEADI).';
-    } else if (passed >= 3) txt = 'Held the tandem stance for 10 s, so this test does not flag increased fall risk (CDC STEADI).';
-    else txt = 'Tandem stance not tested yet. Holding it for 10 s is the key cut-off (CDC STEADI).';
+      txt = 'Could not hold stage ' + (failedAt + 1) + ' (' + ['feet side by side','semi-tandem','tandem'][failedAt] + ') for 10 s: increased risk of falling.';
+    } else if (passed >= 3) txt = 'Held stages 1 to 3, including the tandem stance, for 10 s each, so this test does not flag increased fall risk (CDC STEADI).';
+    else txt = 'Stages 1 to 3 are not all recorded yet. Each must be held for 10 s to avoid a flag.';
     return { n:1, val: passed + ' of 4 stages held', flag: flag, nonorm: passed < 3 && failedAt < 0, tag:'Incomplete', text: 'Times: ' + parts.join(', ') + '. ' + txt };
+  }
+  var SPPB_NAMES = ['Side-by-side stand (10 s)','Semi-tandem stand (10 s)','Tandem stand (10 s)','Walk 1: time to walk the course','Walk 2: time to walk the course','Five chair stands'];
+  function sppbCourse(){ return S.sppb[9] === 3 ? 3 : 4; }
+  function sppbScores(a){
+    a = a || S.sppb;
+    var b0 = a[0], b1 = a[1], b2 = a[2], bal = null, balDone = false;
+    if (b0 !== null) {
+      if (b0 < 10) { bal = 0; balDone = true; }
+      else if (b1 !== null) {
+        if (b1 < 10) { bal = 1; balDone = true; }
+        else if (b2 !== null) { bal = 2 + (b2 >= 10 ? 2 : b2 >= 3 ? 1 : 0); balDone = true; }
+        else bal = 2;
+      } else bal = 1;
+    }
+    var gait = null, gDone = false, g = [a[3], a[4]].filter(function(x){ return x !== null; });
+    if (a[7] === 1) { gait = 0; gDone = true; }
+    else if (g.length) {
+      var gt = Math.round(Math.min.apply(null, g) * 100) / 100;
+      gait = a[9] === 3 ? (gt < 3.62 ? 4 : gt <= 4.65 ? 3 : gt <= 6.52 ? 2 : 1) : (gt < 4.82 ? 4 : gt <= 6.20 ? 3 : gt <= 8.70 ? 2 : 1); gDone = true;
+    }
+    var chair = null, cDone = false;
+    if (a[6] === 0) { chair = 0; cDone = true; }
+    else if (a[6] === 1) {
+      if (a[8] === 1) { chair = 0; cDone = true; }
+      else if (a[5] !== null) {
+        var ct = Math.round(a[5] * 100) / 100;
+        chair = ct >= 60 ? 0 : ct <= 11.19 ? 4 : ct <= 13.69 ? 3 : ct <= 16.69 ? 2 : 1; cDone = true;
+      }
+    }
+    var any = bal !== null || gait !== null || chair !== null;
+    var total = (bal || 0) + (gait || 0) + (chair || 0);
+    return { bal:bal, gait:gait, chair:chair, any:any, full: balDone && gDone && cDone, total:total };
+  }
+  function sppbResult(){
+    var sc = sppbScores();
+    if (!sc.any) return null;
+    var parts = ['balance ' + (sc.bal === null ? 'not scored' : sc.bal + ' of 4'), 'walk time ' + (sc.gait === null ? 'not scored' : sc.gait + ' of 4'), 'chair stands ' + (sc.chair === null ? 'not scored' : sc.chair + ' of 4')].join(', ');
+    if (!sc.full) return { n:1, val: sc.total + ' / 12 (partial)', flag:false, nonorm:true, tag:'Incomplete', text: 'Components: ' + parts + '. Complete all three components for an interpretable total.' };
+    var t = sc.total, band = t >= 10 ? 'normal' : t >= 7 ? 'mild impairment' : t >= 4 ? 'moderate impairment' : 'severe impairment';
+    return { n:1, val: t + ' / 12', flag: t < 10, pill: band.charAt(0).toUpperCase() + band.slice(1),
+      text: 'Components: ' + parts + '. Total in the ' + band + ' range (10 to 12 normal, 7 to 9 mild, 4 to 6 moderate, 0 to 3 severe; eFrailty SPPB tool, from Guralnik et al. 1994).' };
+  }
+  function sppbOfferHtml(){
+    if (S.sppbNo) return '';
+    var f = S.fsb.slice(0,3), has = f.some(function(x){ return x !== null; });
+    var same = f.every(function(x, i){ return x === null || S.sppb[i] === x; });
+    if (!has || same) return '';
+    var cur = S.sppb.slice(0,3).some(function(x){ return x !== null; });
+    var list = f.map(function(x, i){ return 'stage ' + (i+1) + ': ' + (x === null ? 'not done' : r1(x) + ' s'); }).join(', ');
+    return '<div class="card" style="margin:8px 0;background:var(--accent-soft)"><p style="margin:0 0 6px"><strong>Use the 4-Stage Balance Test times?</strong></p>' +
+      '<p style="margin:0 0 8px;font-size:14px">The 4-Stage Balance Test has times for the same three stances (' + list + '). ' + (cur ? 'Copying will replace the balance times entered here. ' : '') +
+      'The semi-tandem foot position is worded slightly differently (4-Stage: instep touching the big toe; SPPB: heel touching the big toe), so confirm you used the SPPB position.</p>' +
+      '<div class="btns two"><button class="btn small" type="button" id="sppbcopy">Copy times</button><button class="btn small ghost" type="button" id="sppbnocopy">No thanks</button></div></div>';
+  }
+  function sppbChairOfferHtml(){
+    if (S.sppbNo2 || !S.sts.length) return '';
+    var last = S.sts[S.sts.length - 1].v;
+    if (S.sppb[5] === last) return '';
+    var cur = S.sppb[5] !== null;
+    return '<div class="card" style="margin:8px 0;background:var(--accent-soft)"><p style="margin:0 0 6px"><strong>Use the 5\u00D7 sit to stand time?</strong></p>' +
+      '<p style="margin:0 0 8px;font-size:14px">The 5\u00D7 sit to stand test has a most recent time of ' + r2(last) + ' s for the same five stands. ' + (cur ? 'Copying will replace the chair stand time entered here. ' : '') +
+      'The tests stop the clock at different points (5\u00D7 sit to stand: buttocks touch the seat after the fifth stand; SPPB: fully upright after the fifth stand), so confirm which end point you used. Copying sets only the time. You still record the single stand without arms.</p>' +
+      '<div class="btns two"><button class="btn small" type="button" id="sppbcopy2">Copy time</button><button class="btn small ghost" type="button" id="sppbnocopy2">No thanks</button></div></div>';
+  }
+  function sppbBalOpen(i){ var a = S.sppb; return i === 0 || (i === 1 && a[0] !== null && a[0] >= 10) || (i === 2 && a[0] !== null && a[0] >= 10 && a[1] !== null && a[1] >= 10); }
+  function sppbRowHtml(r, cs){
+    if (r < 3 && !sppbBalOpen(r)) {
+      return '<div class="ctrow"><div class="ctname" style="color:var(--muted)">' + SPPB_NAMES[r] + '</div><div class="ctcells" style="grid-template-columns:1fr auto">' +
+             '<button type="button" class="ctcell" disabled aria-label="' + SPPB_NAMES[r] + ' not tested" style="opacity:.5">Not tested</button>' +
+             '<span class="ctmean">' + (S.sppb[r === 1 ? 0 : 1] === null ? 'hold the stance before this one for 10 s first' : 'balance test ended') + '</span></div></div>';
+    }
+    if ((r === 3 || r === 4) && S.sppb[7] === 1) {
+      return '<div class="ctrow"><div class="ctname" style="color:var(--muted)">' + SPPB_NAMES[r].replace('the course', 'the ' + cs + ' m course') + '</div><div class="ctcells" style="grid-template-columns:1fr auto">' +
+             '<button type="button" class="ctcell" disabled style="opacity:.5">Not tested</button><span class="ctmean">marked unable to walk</span></div></div>';
+    }
+    var v = S.sppb[r], sel = S.sppbSel === r, note = '';
+    if (v !== null) note = r < 3 ? (v >= 10 ? 'held 10 s' : 'not held 10 s') : '';
+    var nm = SPPB_NAMES[r].replace('the course', 'the ' + cs + ' m course');
+    return '<div class="ctrow"><div class="ctname">' + nm + '</div><div class="ctcells" style="grid-template-columns:1fr auto">' +
+           '<button type="button" class="ctcell" data-sppb="' + r + '" aria-pressed="' + sel + '" aria-label="' + nm + '">' + (v === null ? '\u2013' : r2(v) + ' s') + '</button>' +
+           '<span class="ctmean">' + note + '</span></div></div>';
+  }
+  function sppbHead(num, title, score){
+    return '<div class="sechead"><span>' + num + '. ' + title + '</span><span>' + (score === null ? '\u2013' : score) + ' / 4</span></div>';
+  }
+  function sppbGridHtml(){
+    var sc = sppbScores(), cs = sppbCourse(), h = '';
+    // 1. Balance
+    h += sppbHead(1, 'Balance', sc.bal) + sppbOfferHtml();
+    for (var r = 0; r < 3; r++) h += sppbRowHtml(r, cs);
+    var endAt = S.sppb[0] !== null && S.sppb[0] < 10 ? 0 : (S.sppb[1] !== null && S.sppb[1] < 10 && S.sppb[0] >= 10) ? 1 : -1;
+    if (endAt >= 0) h += '<p class="status" style="margin:2px 0 6px"><strong>Balance test ended.</strong> The ' + ['side-by-side','semi-tandem'][endAt] + ' stance was not held for 10 s, so the later stances are not tested.</p>';
+    else h += '<p class="foot" style="margin:2px 0 6px">Each stance must be held for 10 s to go on to the next. If not, the balance test ends.</p>';
+    // 2. Gait
+    h += sppbHead(2, 'Gait (walk time)', sc.gait);
+    h += '<div class="ctname">Walk course length</div><div class="seg" role="group" aria-label="Walk course length" style="margin-bottom:8px">' +
+         '<button type="button" data-sppbcourse="4" aria-pressed="' + (cs === 4) + '">4 m</button>' +
+         '<button type="button" data-sppbcourse="3" aria-pressed="' + (cs === 3) + '">3 m</button></div>';
+    h += '<p class="foot" style="margin:0 0 6px">Time at the patient\u2019s usual pace. This is a walking time in seconds, not a speed, and not a fast or slow walk.</p>';
+    h += sppbRowHtml(3, cs) + sppbRowHtml(4, cs);
+    h += '<div class="status" style="margin:2px 0 6px">Walk time score (select the shorter time of the two trials): <strong>' + (sc.gait === null ? '\u2013' : sc.gait + ' / 4') + '</strong></div>';
+    h += sppbFlagBtn(7, 'Unable to walk the ' + cs + ' m (walk time scores 0)', 'Unable to walk', (S.sppb[3] !== null || S.sppb[4] !== null) ? 'Not available because a walk time is recorded. Clear the walk times to use it.' : '');
+    // 3. Chair stands
+    h += sppbHead(3, 'Chair stands', sc.chair) + sppbChairOfferHtml();
+    h += '<div class="ctname">Single chair stand with arms folded</div><div class="seg" role="group" aria-label="Single chair stand without arms">' +
+         '<button type="button" data-sppbpre="1" aria-pressed="' + (S.sppb[6] === 1) + '">Without arms</button>' +
+         '<button type="button" data-sppbpre="0" aria-pressed="' + (S.sppb[6] === 0) + '">Needed arms (scores 0)</button></div>';
+    h += sppbRowHtml(5, cs);
+    h += sppbFlagBtn(8, 'Unable to finish five stands, or over 60 s (chair stands score 0)', 'Unable to finish five stands');
+    return h;
+  }
+  function sppbFlagBtn(i, label, aria, lock){
+    return '<div class="seg" style="margin:6px 0" role="group" aria-label="' + aria + '"><button type="button" data-sppbun="' + i + '" aria-pressed="' + (S.sppb[i] === 1) + '"' + (lock ? ' disabled style="opacity:.5"' : '') + '>' + label + '</button></div>' +
+      (lock ? '<p class="foot" style="margin:-2px 0 6px">' + lock + '</p>' : '');
   }
   var SLS_NAMES = ['Right leg, eyes open','Left leg, eyes open','Right leg, eyes closed','Left leg, eyes closed'];
   function slsBest(row){ var v = row.filter(function(x){ return x !== null; }); return v.length ? Math.max.apply(null, v) : null; }
@@ -1059,13 +1345,27 @@
     if (w.rests) parts.push(w.rests + ' rest' + (w.rests > 1 ? 's' : '') + ' taken.');
     return { n:1, val: Math.round(d) + ' m', flag: flag, nonorm: !haveNorm, tag:'No norm', text: parts.join(' ') };
   }
+  function hipextResult(){
+    var names = { 2:'poor', 3:'fair', 4:'good', 5:'normal' }, parts = [], vals = [];
+    ['Right','Left'].forEach(function(nm, i){
+      var g = S.hipext[i].a;
+      if (g !== null) { vals.push(nm.charAt(0) + ' ' + g); parts.push(nm.toLowerCase() + ' ' + g + ' (' + names[g] + ')'); }
+    });
+    if (!vals.length) return null;
+    var txt = 'Supine hip extensor grades: ' + parts.join(', ') + '. Grades 2 to 5 only; the test does not grade below 2. The movement also uses the back and abdominal muscles (Perry et al. 2004).';
+    var a = S.hipext[0].a, b = S.hipext[1].a;
+    if (a !== null && b !== null && a !== b) txt += ' The sides differ by ' + Math.abs(a - b) + ' grade' + (Math.abs(a - b) === 1 ? '' : 's') + '.';
+    return { n:1, val: vals.join(' / '), flag:false, nonorm:true, tag:'Manual grade', text: txt };
+  }
   function result(k){
+    if (k === 'hipext') return hipextResult();
     if (k === 'fab') return fabResult();
     if (k === 'bb') return bbResult();
-    if (k === 'fga' || k === 'dgi' || k === 'berg' || k === 'fist') return rubricResult(k);
+    if (k === 'fga' || k === 'dgi' || k === 'berg' || k === 'fist' || k === 'mini') return rubricResult(k);
     if (k === 'ctsib') return ctsibResult();
     if (k === 'sls') return slsResult();
     if (k === 'fsb') return fsbResult();
+    if (k === 'sppb') return sppbResult();
     if (k === 'abc' || k === 'fesi' || k === 'sfesi') return qResult(k);
     if (k === 'mwt') return mwtResult();
     var a = S[k]; if (!a.length) return null;
@@ -1145,6 +1445,22 @@
         text: (fb > 15 ? 'Over 15 s, the cut-off for multiple fallers in community-dwelling older adults (Dite & Temple 2002).' : 'At or under the 15 s cut-off for multiple fallers in community-dwelling older adults (Dite & Temple 2002).') +
               ' Fastest of ' + a.length + ' timed trial' + (a.length > 1 ? 's' : '') + '.' };
     }
+    if (k === 'hrt') {
+      var hsd = [[], []];
+      a.forEach(function(t){ hsd[t.side || 0].push(t.v); });
+      var hbest = hsd.map(function(x){ return x.length ? Math.max.apply(null, x) : null; });
+      var hv = [];
+      if (hbest[0] !== null) hv.push('R ' + hbest[0]);
+      if (hbest[1] !== null) hv.push('L ' + hbest[1]);
+      var hall = hbest.filter(function(x){ return x !== null; }), htop = Math.max.apply(null, hall), hlow = Math.min.apply(null, hall);
+      var ht = ['Best of the entered trials for each leg.'], hflag = false;
+      if (hall.length === 2) { var hd = Math.abs(hbest[0] - hbest[1]); ht.push('Difference between legs: ' + hd + ' repetition' + (hd === 1 ? '' : 's') + '.'); }
+      if (age >= 60) ht.push('Mean for adults over 60 in a meta-analysis is 11.8 repetitions (limits 7.0 to 16.6); older adults should not be expected to reach 25 (Bohannon 2022). Best here is ' + (htop < 11.8 ? 'below' : 'at or above') + ' that mean.');
+      else if (age >= 18) { hflag = hlow < 25; ht.push(hflag ? 'A leg is under the 25 repetition criterion for normal in adults (Lunsford & Perry 1995).' : 'Both legs reach the 25 repetition criterion for normal in adults (Lunsford & Perry 1995).'); }
+      else ht.push('Enter age to compare with reference values.');
+      ht.push('Protocols vary between studies, so compare only with the same protocol.');
+      return { val: hv.join(' / ') + ' reps', n:1, flag: hflag, nonorm: !(age >= 18), tag:'No norm', text: ht.join(' ') };
+    }
     if (k === 'rpd') {
       var mn = Math.min.apply(null, a.map(function(t){ return t.v; }));
       return { val: mn + ' fingerbreadths', n:1, flag: mn <= 2,
@@ -1191,19 +1507,21 @@
   function hasData(k){
     if (k === 'fab') return !!fabResult();
     if (k === 'bb') return !!bbResult();
-    if (k === 'fga' || k === 'dgi' || k === 'berg' || k === 'fist') return !!rubricResult(k);
+    if (k === 'fga' || k === 'dgi' || k === 'berg' || k === 'fist' || k === 'mini') return !!rubricResult(k);
     if (k === 'ctsib') return !!ctsibResult();
     if (k === 'sls') return !!slsResult();
     if (k === 'fsb') return !!fsbResult();
+    if (k === 'sppb') return !!sppbResult();
     if (k === 'abc' || k === 'fesi' || k === 'sfesi') return !!qResult(k);
+    if (k === 'hipext') return !!hipextResult();
     if (k === 'mwt') return !!S.mwt;
     return S[k].length > 0;
   }
 
   /* ---------- comparison with the previous visit ---------- */
-  var HIGHER_BETTER = { abc:true, fesi:false, sfesi:false, fsb:true, fsst:false, tug:false, tugcog:false, tugman:false, sts:false, owd:false, gait:true, gaitf:true, slso:true, slsc:true, cst:true, step2:true, mwt:true, ctsib:true, fab:true, fga:true, dgi:true, berg:true, fist:true, bb:true, rpd:true, bs:true, csr:true, mtbr:true };
-  var UNIT = { abc:'%', fesi:'points', sfesi:'points', fsb:'stages', fsst:'s', tug:'s', tugcog:'s', tugman:'s', sts:'s', gait:'m/s', gaitf:'m/s', slso:'s', slsc:'s', cst:'stands', step2:'steps', mwt:'m', ctsib:'s', fab:'points', fga:'points', dgi:'points', berg:'points', fist:'points', bb:'points', owd:'cm', rpd:'fingerbreadths', bs:'in', csr:'in', mtbr:'in' };
-  var DEC = { abc:1, fesi:0, sfesi:0, fsb:0, gait:2, gaitf:2, cst:0, step2:0, mwt:0, fab:0, fga:0, dgi:0, berg:0, fist:0, bb:0 };
+  var HIGHER_BETTER = { hrt:true, hipext:true, abc:true, fesi:false, sfesi:false, fsb:true, sppb:true, fsst:false, tug:false, tugcog:false, tugman:false, sts:false, owd:false, gait:true, gaitf:true, slso:true, slsc:true, cst:true, step2:true, mwt:true, ctsib:true, fab:true, fga:true, dgi:true, berg:true, fist:true, mini:true, bb:true, rpd:true, bs:true, csr:true, mtbr:true };
+  var UNIT = { hrt:'reps', hipext:'grade', abc:'%', fesi:'points', sfesi:'points', fsb:'stages', sppb:'points', fsst:'s', tug:'s', tugcog:'s', tugman:'s', sts:'s', gait:'m/s', gaitf:'m/s', slso:'s', slsc:'s', cst:'stands', step2:'steps', mwt:'m', ctsib:'s', fab:'points', fga:'points', dgi:'points', berg:'points', fist:'points', mini:'points', bb:'points', owd:'cm', rpd:'fingerbreadths', bs:'in', csr:'in', mtbr:'in' };
+  var DEC = { hrt:0, hipext:1, abc:1, fesi:0, sfesi:0, fsb:0, sppb:0, gait:2, gaitf:2, cst:0, step2:0, mwt:0, fab:0, fga:0, dgi:0, berg:0, fist:0, mini:0, bb:0 };
   function metricOf(d, k){
     if (k === 'slso' || k === 'slsc') {
       var g = d.sls; if (!g) return null;
@@ -1217,6 +1535,11 @@
       if (qn !== a.length) return null;
       return k === 'abc' ? qs / qn : qs;
     }
+    if (k === 'hipext') {
+      var gs = (a || []).filter(function(o){ return o.a !== null; }).map(function(o){ return o.a; });
+      return gs.length ? mean(gs) : null;
+    }
+    if (k === 'sppb') { if (!d.sppb) return null; var ss = sppbScores(d.sppb); return ss.full ? ss.total : null; }
     if (k === 'fsb') {
       if (!a || a.every(function(x){ return x === null; })) return null;
       var ps = 0; for (var q = 0; q < 4; q++) { if (a[q] !== null && a[q] >= 10) ps++; else break; }
@@ -1224,7 +1547,7 @@
     }
     if (k === 'mwt') return a ? a.d : null;
     if (!a) return null;
-    if (k === 'fab' || k === 'fga' || k === 'dgi' || k === 'berg' || k === 'fist' || k === 'bb') {
+    if (k === 'fab' || k === 'fga' || k === 'dgi' || k === 'berg' || k === 'fist' || k === 'mini' || k === 'bb') {
       var sum = 0, n = 0; a.forEach(function(o){ if (o.a !== null) { sum += o.a; n++; } });
       return n === a.length ? sum : null;
     }
@@ -1239,6 +1562,7 @@
       return gt.length ? mean(gt.map(function(t){ return t.d / t.v; })) : null;
     }
     if (k === 'cst' || k === 'step2') return vals[vals.length - 1];
+    if (k === 'hrt') return Math.max.apply(null, vals);
     if (k === 'rpd' || k === 'fsst') return Math.min.apply(null, vals);
     if (k === 'bs' || k === 'csr' || k === 'mtbr') return Math.max.apply(null, vals);
     return mean(vals);
@@ -1290,6 +1614,31 @@
       c.protocol.map(function(p){ return '<li>' + p + '</li>'; }).join('') + '</ul>' +
       (safety ? '<p class="safety">Use a gait belt and guard closely. Stop for chest pain, dizziness, new pain or the patient\u2019s request.</p>' : '') + '</details>';
   }
+  function interpStatic(){
+    var c = TESTS[S.active];
+    if (!(c.interp && c.interp.length)) return '';
+    var raw = '', lis = '';
+    c.interp.forEach(function(x){ if (x.charAt(0) === '<') raw += x; else lis += '<li>' + x + '</li>'; });
+    return raw + (lis ? '<ul class="irefs">' + lis + '</ul>' : '');
+  }
+  function setPanel(h){
+    $('#panel').innerHTML = h + '<div class="interp"><h3>Interpretation</h3><div id="interplive"></div>' + interpStatic() + '</div>';
+    renderInterp();
+  }
+  function resRow(k, r, prior, withName){
+    var c = TESTS[k];
+    var cls = r.nonorm ? 'none' : (r.flag ? 'flag' : 'ok');
+    var tag = r.pill || (r.nonorm ? (r.tag || 'No norm') : (r.flag ? 'Flag' : 'Within reference'));
+    var cps = prior.length ? compareList(k, prior) : [];
+    return { cps:cps, html:'<div class="res"><div class="top">' + (withName ? '<strong>' + c.name + '</strong>' : '<span></span>') + '<span class="val">' + r.val + '</span></div>' +
+      '<span class="pill ' + cls + '">' + tag + '</span><p>' + r.text + (r.n>1 ? ' Mean of ' + r.n + ' trials.' : '') + '</p>' +
+      cps.map(function(x){ return '<p class="chg">' + x.ui + '</p>'; }).join('') + '</div>' };
+  }
+  function renderInterp(){
+    var el = $('#interplive'); if (!el) return;
+    var k = S.active, r = result(k);
+    el.innerHTML = r ? resRow(k, r, priorSessions(), false).html : '<p class="sub" style="margin:0 0 6px">Record a result to see its interpretation here.</p>';
+  }
   function renderTabs(){
     var h = '', busy = T.mode === 'running' || M.mode === 'running';
     function tabBtn(k){
@@ -1311,38 +1660,70 @@
     var c = TESTS.fab, h = '<h2>' + c.name + '</h2>';
     h += protoHtml(c, false, true) + cdHtml([20,30]);
     FAB_ITEMS.forEach(function(it, i){
+      if (it.sec) h += '<h3 class="sumgrp" style="margin:16px 0 0">' + it.sec + '</h3>';
       h += '<div class="fabitem"><div class="nm">' + (i+1) + '. ' + it.n + (it.timed ? ' <span class="timedtag">(timed)</span>' : '') + '</div><div class="cue">' + it.cue + '</div>';
       h += '<div class="opts" role="group" aria-label="Score for ' + it.n + (it.timed ? ', timed' : '') + '" data-i="' + i + '" data-t="fab">';
       for (var v=0; v<=4; v++) h += '<button type="button" class="opt" data-score="' + v + '" aria-pressed="' + (S.fab[i].a===v) + '"><b>' + v + '</b><span>' + it.d[v] + '</span></button>';
       h += '</div></div>';
     });
-    $('#panel').innerHTML = h;
+    setPanel(h);
   }
 
   function renderRubric(k){
     var c = TESTS[k], h = '<h2>' + c.name + '</h2>';
     h += protoHtml(c, false, true) + cdHtml(c.cd || [15], c.cdv || 'timer');
     c.items.forEach(function(it, i){
+      if (it.sec) h += '<h3 class="sumgrp" style="margin:16px 0 0">' + it.sec + '</h3>';
       h += '<div class="fabitem"><div class="nm">' + (i+1) + '. ' + it.n + (it.timed ? ' <span class="timedtag">(timed)</span>' : '') + '</div><div class="cue">' + it.cue + '</div>';
       h += '<div class="opts" role="group" aria-label="Score for ' + it.n + (it.timed ? ', timed' : '') + '" data-i="' + i + '" data-t="' + k + '">';
-      for (var v=0; v<=c.max; v++) h += '<button type="button" class="opt" data-score="' + v + '" aria-pressed="' + (S[k][i].a===v) + '"><b>' + v + '</b><span>' + it.d[v] + '</span></button>';
+      (c.scores || [0,1,2,3,4,5].filter(function(x){ return x <= c.max; })).forEach(function(v){ h += '<button type="button" class="opt" data-score="' + v + '" aria-pressed="' + (S[k][i].a===v) + '"><b>' + v + '</b><span>' + it.d[v] + '</span></button>'; });
       h += '</div></div>';
     });
-    $('#panel').innerHTML = h;
+    setPanel(h);
   }
 
+  var BB_LIM = { 0:10, 2:30, 3:30, 6:30, 7:60 };
+  function bbSelLabel(i){ var t = S.bbTime[i]; return (S.bbSel === i ? 'Timing this item' : (i === 7 ? 'Time this item' : 'Time this item (' + BB_LIM[i] + ' s)')) + (t === null ? '' : ' \u00B7 ' + (i === 7 ? 'time ' : 'best ') + r1(t) + ' s'); }
+  function bbCdHtml(){
+    var i = S.bbSel, dur = BB_LIM[i], t = S.bbTime[i];
+    var msg = i === 7 ? 'Start on "go". Stop when the buttocks hit the chair. The stopwatch stops itself at 60 s.' : i === 0 ? 'Held for up to 10 s. Stop when the patient loses the position or the trunk is no longer vertical, then tap the score.'
+            : i === 6 ? 'Timing starts when the patient closes the eyes. Up to 30 s, best of 2 trials. Stop when the patient loses the position.'
+            : 'Up to 30 s, best of 2 attempts. Stop if the hands leave the hips, the foot touches down or the raised leg touches the standing leg.';
+    return '<div class="cddisp" id="cddisp" aria-live="off">0.0</div>' +
+      '<div class="ctname" style="text-align:center">Timing: ' + (i + 1) + '. ' + BB_ITEMS[i].n + (t === null ? '' : ' (' + (i === 7 ? 'time ' : 'best ') + r1(t) + ' s)') + '</div>' +
+      '<div class="cdrow" style="grid-template-columns:2fr 1fr"><button type="button" data-cd="' + dur + '">' + (i === 7 ? 'Start TUG timer' : 'Start ' + dur + ' s hold') + '</button><button type="button" id="cdstop">Stop</button></div>' +
+      '<div class="status" style="text-align:center" id="cdstatus">' + msg + ' The stopwatch does not score for you.</div>';
+  }
+  function bbRefresh(){
+    var pd = $('#cddisp'), keep = pd ? pd.textContent : '0.0', pst = $('#cdstatus') ? $('#cdstatus').textContent : '', sy = window.pageYOffset;
+    renderBb();
+    var nd = $('#cddisp'); if (nd) nd.textContent = keep;
+    if (pst && /^(Stopped|Full)/.test(pst)) { var ns = $('#cdstatus'); if (ns) ns.textContent = pst; }
+    renderSummary(); renderTabs();
+    window.scrollTo(0, sy);
+  }
+  function bbRecord(sec){
+    var i = S.bbSel, v = Math.round(Math.min(BB_LIM[i], Math.max(0, sec)) * 10) / 10, first = S.bbTime[i] === null;
+    if (i === 7 || S.bbTime[i] === null || v > S.bbTime[i]) S.bbTime[i] = v;
+    if (first) { var nx = { 0:2, 2:3, 3:6, 6:7 }[i]; if (nx !== undefined && S.bbTime[nx] === null) S.bbSel = nx; }
+    bbRefresh();
+  }
   function renderBb(){
     var c = TESTS.bb, h = '<h2>' + c.name + '</h2>';
-    h += protoHtml(c, false, true) + cdHtml([10,30]);
+    h += protoHtml(c, false, true);
     BB_ITEMS.forEach(function(it, i){
       var cue = it.cue;
-      if (i === 7 && S.tug.length) cue += ' Recorded TUG: ' + r1(mean(S.tug.map(function(t){ return t.v; }))) + ' s.';
+      if (it.sec) h += '<h3 class="sumgrp">' + it.sec + '</h3>';
       h += '<div class="fabitem"><div class="nm">' + (i+1) + '. ' + it.n + (it.timed ? ' <span class="timedtag">(timed)</span>' : '') + '</div><div class="cue">' + cue + '</div>';
-      h += '<div class="seg" role="group" aria-label="Score for ' + it.n + (it.timed ? ', timed' : '') + '" data-i="' + i + '" data-t="bb">';
-      for (var v=0; v<=3; v++) h += '<button type="button" data-score="' + v + '" aria-pressed="' + (S.bb[i].a===v) + '">' + v + '</button>';
+      if (it.timed) {
+        if (S.bbSel === i) h += '<div id="bbcd" style="margin:6px 0">' + bbCdHtml() + '</div>';
+        else h += '<div class="seg" style="margin:4px 0" role="group" aria-label="Stopwatch for ' + it.n + '"><button type="button" data-bbsel="' + i + '" id="bbselbtn' + i + '" aria-pressed="false">' + bbSelLabel(i) + '</button></div>';
+      }
+      h += '<div class="opts" role="group" aria-label="Score for ' + it.n + (it.timed ? ', timed' : '') + '" data-i="' + i + '" data-t="bb">';
+      [3,2,1,0].forEach(function(v){ h += '<button type="button" class="opt" data-score="' + v + '" aria-pressed="' + (S.bb[i].a===v) + '"><b>' + v + '</b><span>' + it.d[v] + '</span></button>'; });
       h += '</div></div>';
     });
-    $('#panel').innerHTML = h;
+    setPanel(h);
   }
 
   function ctGridHtml(){
@@ -1363,7 +1744,7 @@
     h += '<div id="ctsibgrid" style="margin-top:8px">' + ctGridHtml() + '</div>';
     h += '<div class="manual"><div class="field"><label class="lbl" for="ctman">Type a time (0 to 30 s) for the selected trial</label>' +
          '<input id="ctman" type="number" inputmode="decimal" min="0" max="30" step="0.1"></div><button id="ctset" type="button">Set</button><button id="ctclr" type="button">Clear</button></div>';
-    $('#panel').innerHTML = h;
+    setPanel(h);
   }
   function ctRefresh(){ var g = $('#ctsibgrid'); if (g) g.innerHTML = ctGridHtml(); renderSummary(); renderTabs(); }
   function ctAdvance(){
@@ -1394,7 +1775,7 @@
     h += '<div id="slsgrid" style="margin-top:8px">' + slsGridHtml() + '</div>';
     h += '<div class="manual"><div class="field"><label class="lbl" for="slsman">Type a time (0 to 45 s) for the selected trial</label>' +
          '<input id="slsman" type="number" inputmode="decimal" min="0" max="45" step="0.1"></div><button id="slsset" type="button">Set</button><button id="slsclr" type="button">Clear</button></div>';
-    $('#panel').innerHTML = h;
+    setPanel(h);
   }
   function slsRefresh(){ var g = $('#slsgrid'); if (g) g.innerHTML = slsGridHtml(); renderSummary(); renderTabs(); }
   function slsRecord(sec){
@@ -1405,8 +1786,20 @@
     slsRefresh();
   }
 
+  function fsbOfferHtml(){
+    if (S.fsbNo) return '';
+    var f = S.sppb.slice(0,3), has = f.some(function(x){ return x !== null; });
+    var same = f.every(function(x, i){ return x === null || S.fsb[i] === Math.min(10, x); });
+    if (!has || same) return '';
+    var cur = S.fsb.slice(0,3).some(function(x){ return x !== null; });
+    var list = f.map(function(x, i){ return 'stage ' + (i+1) + ': ' + (x === null ? 'not done' : r1(Math.min(10, x)) + ' s'); }).join(', ');
+    return '<div class="card" style="margin:8px 0;background:var(--accent-soft)"><p style="margin:0 0 6px"><strong>Use the SPPB balance times?</strong></p>' +
+      '<p style="margin:0 0 8px;font-size:14px">The SPPB has times for the same three stances (' + list + '). ' + (cur ? 'Copying will replace the stage 1 to 3 times entered here. ' : '') +
+      'The semi-tandem foot position is worded slightly differently (4-Stage: instep touching the big toe; SPPB: heel touching the big toe), so confirm you used the 4-Stage position.</p>' +
+      '<div class="btns two"><button class="btn small" type="button" id="fsbcopy">Copy times</button><button class="btn small ghost" type="button" id="fsbnocopy">No thanks</button></div></div>';
+  }
   function fsbGridHtml(){
-    var h = '';
+    var h = fsbOfferHtml();
     for (var r = 0; r < 4; r++) {
       var v = S.fsb[r], sel = S.fsbSel === r;
       h += '<div class="ctrow"><div class="ctname">' + FSB_NAMES[r] + '</div><div class="ctcells" style="grid-template-columns:1fr auto">' +
@@ -1421,7 +1814,7 @@
     h += '<div id="fsbgrid" style="margin-top:8px">' + fsbGridHtml() + '</div>';
     h += '<div class="manual"><div class="field"><label class="lbl" for="fsbman">Type a time (0 to 10 s) for the selected stage</label>' +
          '<input id="fsbman" type="number" inputmode="decimal" min="0" max="10" step="0.1"></div><button id="fsbset" type="button">Set</button><button id="fsbclr" type="button">Clear</button></div>';
-    $('#panel').innerHTML = h;
+    setPanel(h);
   }
   function fsbRefresh(){ var g = $('#fsbgrid'); if (g) g.innerHTML = fsbGridHtml(); renderSummary(); renderTabs(); }
   function fsbRecord(sec){
@@ -1431,6 +1824,36 @@
     fsbRefresh();
   }
 
+  function renderSppb(){
+    var c = TESTS.sppb, h = '<h2>' + c.name + '</h2>';
+    h += protoHtml(c, true, true) + '<div id="sppbcd">' + sppbCdHtml() + '</div>';
+    h += '<div id="sppbgrid" style="margin-top:8px">' + sppbGridHtml() + '</div>';
+    h += '<div class="manual"><div class="field"><label class="lbl" for="sppbman">Type a time in seconds for the selected row</label>' +
+         '<input id="sppbman" type="number" inputmode="decimal" min="0" max="600" step="0.01"></div><button id="sppbset" type="button">Set</button><button id="sppbclr" type="button">Clear</button></div>';
+    setPanel(h);
+  }
+  function sppbCdHtml(){
+    var i = S.sppbSel, dur = i < 3 ? 10 : 60, lbl = i < 3 ? 'Start (stops at 10 s)' : i < 5 ? 'Start walk timer' : 'Start chair stand timer';
+    var msg = i < 3 ? 'Balance: time the held stance. It stops by itself at 10 s, where scoring ends. Tap Stop if the patient loses the position.'
+            : i < 5 ? 'Walk: start as the patient begins walking. Tap Stop when one foot fully crosses the end line.'
+            : 'Chair stands: start on "Ready? Stand." Tap Stop when the patient is fully upright after the fifth stand. It stops itself at 60 s.';
+    return '<div class="cddisp" id="cddisp" aria-live="off">0.0</div>' +
+      '<div class="ctname" style="text-align:center">Timing: ' + SPPB_NAMES[i].replace('Walk 1: time to walk the course','Walk 1').replace('Walk 2: time to walk the course','Walk 2') + '</div>' +
+      '<div class="cdrow" style="grid-template-columns:2fr 1fr"><button type="button" data-cd="' + dur + '">' + lbl + '</button><button type="button" id="cdstop">Stop</button></div>' +
+      '<div class="status" style="text-align:center" id="cdstatus">' + msg + '</div>';
+  }
+  function sppbFixSel(){ if ((S.sppbSel === 3 || S.sppbSel === 4) && S.sppb[7] === 1) S.sppbSel = 5; if (S.sppbSel < 3) { while (S.sppbSel > 0 && !sppbBalOpen(S.sppbSel)) S.sppbSel--; } }
+  function sppbRefresh(){ sppbFixSel(); var cd = $('#sppbcd'); if (cd && !F.id) { var pd = $('#cddisp'), keep = pd ? pd.textContent : '0.0', pst = $('#cdstatus') ? $('#cdstatus').textContent : ''; cd.innerHTML = sppbCdHtml(); var nd = $('#cddisp'); if (nd) nd.textContent = keep; if (pst && /^(Stopped|Full)/.test(pst)) { var ns = $('#cdstatus'); if (ns) ns.textContent = pst; } } var g = $('#sppbgrid'); if (g) g.innerHTML = sppbGridHtml(); renderSummary(); renderTabs(); }
+  function sppbRecord(sec){
+    var i = S.sppbSel, cap = i < 3 ? 10 : i < 5 ? 600 : 600;
+    if ((i === 3 || i === 4) && S.sppb[7] === 1) return;
+    var v = Math.round(Math.min(cap, Math.max(0, sec)) * 100) / 100;
+    S.sppb[i] = v;
+    if (i < 3 && v < 10) { for (var q = i + 1; q < 3; q++) S.sppb[q] = null; }
+    if (i < 2 && v >= 10) S.sppbSel = i + 1;
+    else if (i === 3) S.sppbSel = 4;
+    sppbRefresh();
+  }
   function renderQnr(k){
     var c = TESTS[k], h = '<h2>' + c.name + '</h2>' + protoHtml(c, false, true);
     h += '<p class="sub" style="margin:12px 0 4px">' + c.stem + '</p>';
@@ -1448,7 +1871,7 @@
       }
       h += '</div>';
     });
-    $('#panel').innerHTML = h;
+    setPanel(h);
   }
 
   function renderMwt(){
@@ -1485,9 +1908,17 @@
       h += '<div class="status" style="text-align:center;font-weight:700" id="mtotal">Total: ' + Math.round(M.laps * lapLen()) + ' m</div>';
       h += '<div class="btns two"><button class="btn small" id="msave" type="button">Save result</button><button class="btn small ghost" id="mredo" type="button">Redo</button></div>';
     }
-    $('#panel').innerHTML = h;
+    setPanel(h);
   }
 
+  function stsOfferHtml(){
+    var v = S.sppb[5];
+    if (S.stsNo || v === null || !(v > 0) || v >= 60 || S.sppb[8] === 1 || S.sppb[6] === 0) return '';
+    if (S.sts.some(function(t){ return t.v === v; })) return '';
+    return '<div class="card" style="margin:8px 0;background:var(--accent-soft)"><p style="margin:0 0 6px"><strong>Use the SPPB chair stand time?</strong></p>' +
+      '<p style="margin:0 0 8px;font-size:14px">The SPPB has a time of ' + r2(v) + ' s for the same five stands. Copying adds it as a trial here. The tests stop the clock at different points (SPPB: fully upright after the fifth stand; 5\u00D7 sit to stand: buttocks touch the seat after the fifth stand), so confirm which end point you used.</p>' +
+      '<div class="btns two"><button class="btn small" type="button" id="stscopy">Add as a trial</button><button class="btn small ghost" type="button" id="stsno">No thanks</button></div></div>';
+  }
   function renderPanel(){
     var k = S.active, c = TESTS[k];
     if (c.kind === 'fab') { renderFab(); renderTabs(); return; }
@@ -1497,8 +1928,11 @@
     if (c.kind === 'ctsib') { renderCtsib(); renderTabs(); return; }
     if (c.kind === 'sls') { renderSls(); renderTabs(); return; }
     if (c.kind === 'fsb') { renderFsb(); renderTabs(); return; }
+    if (c.kind === 'sppb') { renderSppb(); renderTabs(); return; }
     if (c.kind === 'mwt') { renderMwt(); renderTabs(); return; }
     var h = '<h2>' + c.name + '</h2>';
+    h += protoHtml(c, c.kind !== 'measure', false);
+    if (k === 'sts') h += stsOfferHtml();
     if (k === 'gait') {
       h += '<label class="lbl" for="dist">Timed distance</label><select id="dist" style="max-width:160px;margin-bottom:8px"' + (T.mode==='running'?' disabled':'') + '>';
       [4,6,10].forEach(function(d){ h += '<option value="'+d+'"'+(S.gaitDist===d?' selected':'')+'>'+d+' m</option>'; });
@@ -1506,7 +1940,6 @@
       h += '<div class="seg" role="group" aria-label="Walking speed" style="margin-bottom:8px">' + [['comfortable','Comfortable speed'],['fast','Fast speed']].map(function(x){
         return '<button type="button" data-gmode="' + x[0] + '" aria-pressed="' + (S.gaitMode === x[0]) + '"' + (T.mode !== 'idle' ? ' disabled' : '') + '>' + x[1] + '</button>'; }).join('') + '</div>';
     }
-    h += protoHtml(c, c.kind !== 'measure', false);
 
     if (k === 'tugcog') {
       if (!S.cogNum) S.cogNum = 20 + Math.floor(Math.random() * 81);
@@ -1555,6 +1988,13 @@
         h += '<div class="seg" role="group" aria-label="Side" style="margin-top:14px">' + c.sides.map(function(n, i){
           return '<button type="button" data-sidesel="' + i + '" aria-pressed="' + ((S.side[k] || 0) === i) + '">' + n + '</button>'; }).join('') + '</div>';
       }
+      if (c.kind === 'measure' && c.units) {
+        h += '<div class="seg" role="group" aria-label="Dynamometer unit" style="margin-top:' + (c.sides ? '8' : '14') + 'px">' + ['kg','lb','N'].map(function(u){
+          return '<button type="button" data-unitsel="' + u + '" aria-pressed="' + (S.hunit === u) + '">Enter in ' + u + '</button>'; }).join('') + '</div>';
+      }
+      if (c.kind === 'measure' && c.pace) {
+        h += '<div class="cdrow" style="margin-top:14px"><button type="button" data-pace="2000">Beep every 2 s (30/min)</button><button type="button" data-pace="1000">Beep every 1 s (60/min)</button><button type="button" id="pacestop">Stop beep</button></div><div class="status" id="pacestatus" style="text-align:center">Optional pace beeper for the heel rises.</div>';
+      }
       if (c.kind === 'measure' && c.signed) {
         h += '<div class="seg" role="group" aria-label="Sign" style="margin-top:' + (c.sides ? '8' : '14') + 'px">' +
              '<button type="button" data-signsel="-1" aria-pressed="' + (S.sign[k] === -1) + '">' + c.signLabels[0] + '</button>' +
@@ -1569,12 +2009,12 @@
     if (a.length) {
       h += '<ul class="trials">';
       a.forEach(function(t, i){
-        var lab = c.kind==='count' ? t.v + ' ' + c.countUnit : c.kind==='measure' ? (c.signed ? sgn(t.v) : t.v) + ' ' + c.mUnit + (c.sides ? ' (' + c.sides[t.side || 0] + ')' : '') : r2(t.v) + ' s' + (k==='gait' ? ' over ' + t.d + ' m = ' + r2(t.d/t.v) + ' m/s (' + (t.mode === 'fast' ? 'fast' : 'comfortable') + ')' : '');
+        var lab = c.kind==='count' ? t.v + ' ' + c.countUnit : c.kind==='measure' ? (c.units && t.unit && t.unit !== 'kg' ? t.raw + ' ' + t.unit + ' (' + t.v.toFixed(1) + ' kg)' : (c.signed ? sgn(t.v) : t.v) + ' ' + c.mUnit) + (c.sides ? ' (' + c.sides[t.side || 0] + ')' : '') : r2(t.v) + ' s' + (k==='gait' ? ' over ' + t.d + ' m = ' + r2(t.d/t.v) + ' m/s (' + (t.mode === 'fast' ? 'fast' : 'comfortable') + ')' : '');
         h += '<li><span>Trial ' + (i+1) + ': <strong>' + lab + '</strong></span><button class="x" data-del="' + i + '" type="button" aria-label="Delete trial ' + (i+1) + '">Delete</button></li>';
       });
       h += '</ul>';
     }
-    $('#panel').innerHTML = h;
+    setPanel(h);
     renderTabs();
   }
 
@@ -1587,12 +2027,8 @@
         b.keys.forEach(function(k){
           var r = result(k), c = TESTS[k];
           if (!r) { untested.push(c.tab); return; }
-          var cls = r.nonorm ? 'none' : (r.flag ? 'flag' : 'ok');
-          var tag = r.pill || (r.nonorm ? (r.tag || 'No norm') : (r.flag ? 'Flag' : 'Within reference'));
-          var cps = prior.length ? compareList(k, prior) : [];
-          bh += '<div class="res"><div class="top"><strong>' + c.name + '</strong><span class="val">' + r.val + '</span></div>' +
-                '<span class="pill ' + cls + '">' + tag + '</span><p>' + r.text + (r.n>1 ? ' Mean of ' + r.n + ' trials.' : '') + '</p>' +
-                cps.map(function(x){ return '<p class="chg">' + x.ui + '</p>'; }).join('') + '</div>';
+          var rr = resRow(k, r, prior, true), cps = rr.cps;
+          bh += rr.html;
           bl.push(c.name + ': ' + r.val + (r.n>1 ? ' (mean of ' + r.n + ' trials)' : '') + '. ' + r.text + cps.map(function(x){ return x.note; }).join(''));
         });
         if (bl.length) {
@@ -1605,6 +2041,7 @@
     if (!lines.length) h = '<p class="sub" style="margin:0">No results yet. Pick a test above to begin.</p>';
     else if (untested.length) h += '<p class="sub" style="margin:10px 0 0">Not tested: ' + untested.join(', ') + '</p>';
     $('#summary').innerHTML = h;
+    renderInterp();
 
     var head = 'Functional mobility testing, ' + fmtDate(S.visit);
     var meta = [];
@@ -1624,7 +2061,7 @@
 
   $('#tabs').addEventListener('click', function(e){
     var b = e.target.closest('.tab'); if (!b || T.mode === 'running' || M.mode === 'running') return;
-    resetTimer(); cdStop(); mReset(); S.active = b.getAttribute('data-k'); refresh();
+    resetTimer(); cdStop(); mReset(); paceStop(); S.active = b.getAttribute('data-k'); refresh();
   });
 
   $('#panel').addEventListener('click', function(e){
@@ -1639,6 +2076,11 @@
     }
     var gmb = t.closest('[data-gmode]');
     if (gmb) { S.gaitMode = gmb.getAttribute('data-gmode'); renderPanel(); return; }
+    var usb = t.closest('[data-unitsel]');
+    if (usb) { S.hunit = usb.getAttribute('data-unitsel'); usb.parentNode.querySelectorAll('button').forEach(function(b){ b.setAttribute('aria-pressed', String(b === usb)); }); return; }
+    var pcb = t.closest('[data-pace]');
+    if (pcb) { paceStart(parseInt(pcb.getAttribute('data-pace'), 10)); return; }
+    if (t.id === 'pacestop') { paceStop(); var ps = $('#pacestatus'); if (ps) ps.textContent = 'Beeper stopped.'; return; }
     var ssb = t.closest('[data-sidesel],[data-signsel]');
     if (ssb) {
       var gg = ssb.parentNode, kk = S.active;
@@ -1657,6 +2099,32 @@
       fsbRecord(fv); var fm = $('#fsbman'); if (fm) fm.value = ''; return;
     }
     if (t.id === 'fsbclr') { S.fsb[S.fsbSel] = null; fsbRefresh(); return; }
+    if (t.id === 'sppbcopy2') { S.sppb[5] = S.sts[S.sts.length - 1].v; sppbRefresh(); return; }
+    if (t.id === 'sppbnocopy2') { S.sppbNo2 = true; sppbRefresh(); return; }
+    if (t.id === 'stscopy') { S.sts.push({ v: S.sppb[5] }); refresh(); return; }
+    if (t.id === 'stsno') { S.stsNo = true; renderPanel(); return; }
+    var spc = t.closest('[data-sppbcourse]');
+    if (spc) { S.sppb[9] = parseInt(spc.getAttribute('data-sppbcourse'), 10) === 3 ? 3 : null; sppbRefresh(); return; }
+    if (t.id === 'sppbcopy') {
+      for (var ci = 0; ci < 3; ci++) { S.sppb[ci] = S.fsb[ci] === null ? null : Math.min(10, S.fsb[ci]); if (S.sppb[ci] === null || S.sppb[ci] < 10) { for (var cz = ci + 1; cz < 3; cz++) S.sppb[cz] = null; break; } }
+      sppbRefresh(); return; }
+    if (t.id === 'sppbnocopy') { S.sppbNo = true; sppbRefresh(); return; }
+    if (t.id === 'fsbcopy') { for (var cj = 0; cj < 3; cj++) { if (S.sppb[cj] !== null) S.fsb[cj] = Math.min(10, S.sppb[cj]); } fsbRefresh(); return; }
+    if (t.id === 'fsbnocopy') { S.fsbNo = true; fsbRefresh(); return; }
+    var bbs = t.closest('[data-bbsel]');
+    if (bbs) { cdStop(); S.bbSel = parseInt(bbs.getAttribute('data-bbsel'), 10); var bpd = $('#cddisp'); if (bpd) bpd.textContent = '0.0'; bbRefresh(); return; }
+    var spb = t.closest('[data-sppb]');
+    if (spb) { var si = parseInt(spb.getAttribute('data-sppb'), 10); if (si < 3 && !sppbBalOpen(si)) return; if ((si === 3 || si === 4) && S.sppb[7] === 1) return; S.sppbSel = si; sppbRefresh(); return; }
+    var spp = t.closest('[data-sppbpre]');
+    if (spp) { var pv = parseInt(spp.getAttribute('data-sppbpre'), 10); S.sppb[6] = S.sppb[6] === pv ? null : pv; sppbRefresh(); return; }
+    var spu = t.closest('[data-sppbun]');
+    if (spu) { var ui = parseInt(spu.getAttribute('data-sppbun'), 10); if (ui === 7 && S.sppb[7] !== 1 && (S.sppb[3] !== null || S.sppb[4] !== null)) return; S.sppb[ui] = S.sppb[ui] === 1 ? null : 1; sppbRefresh(); return; }
+    if (t.id === 'sppbset') {
+      var sv = parseFloat($('#sppbman').value);
+      if (!(sv >= 0)) { $('#sppbman').focus(); return; }
+      sppbRecord(sv); var sm = $('#sppbman'); if (sm) sm.value = ''; return;
+    }
+    if (t.id === 'sppbclr') { S.sppb[S.sppbSel] = null; if (S.sppbSel < 2) { for (var cq = S.sppbSel + 1; cq < 3; cq++) S.sppb[cq] = null; } sppbRefresh(); return; }
     var slb = t.closest('[data-sls]');
     if (slb) { var sp = slb.getAttribute('data-sls').split(','); S.slsSel = [parseInt(sp[0],10), parseInt(sp[1],10)]; slsRefresh(); return; }
     if (t.id === 'slsset') {
@@ -1704,7 +2172,7 @@
       }
       return;
     }
-    if (c.kind === 'fab' || c.kind === 'bb' || c.kind === 'ctsib' || c.kind === 'sls' || c.kind === 'fsb' || c.kind === 'rubric' || c.kind === 'qnr') return;
+    if (c.kind === 'fab' || c.kind === 'bb' || c.kind === 'ctsib' || c.kind === 'sls' || c.kind === 'fsb' || c.kind === 'sppb' || c.kind === 'rubric' || c.kind === 'qnr') return;
 
     if (t.getAttribute('data-del') !== null && t.classList.contains('x')) {
       S[k].splice(parseInt(t.getAttribute('data-del'),10), 1); refresh(); return;
@@ -1730,6 +2198,7 @@
         mv = mv * S.sign[k];
       }
       var t2 = { v: mv }; if (k === 'gait') { t2.d = S.gaitDist; t2.mode = S.gaitMode; } if (c.sides) t2.side = S.side[k] || 0;
+      if (c.units) { var un = S.hunit || 'kg'; t2.raw = mv; t2.unit = un; t2.v = Math.round((un === 'lb' ? mv * 0.45359237 : un === 'N' ? mv * 0.10197162 : mv) * 100) / 100; }
       S[k].push(t2); refresh();
     }
   });
@@ -1756,8 +2225,43 @@
   });
 
   $('#age').addEventListener('input', function(e){ S.age = e.target.value; renderSummary(); });
+  var HU = 'cm', WU = 'kg';
+  try { HU = localStorage.getItem('fmts.hu') === 'ftin' ? 'ftin' : 'cm'; WU = localStorage.getItem('fmts.wu') === 'lb' ? 'lb' : 'kg'; } catch (e) {}
+  function rU(x, n){ var m = Math.pow(10, n); return String(Math.round(x * m) / m); }
+  function syncHW(){
+    var h = parseFloat(S.height), w = parseFloat(S.weight);
+    var ftin = HU === 'ftin';
+    $('#height').style.display = ftin ? 'none' : '';
+    var box = $('#htftin'); box.hidden = !ftin; box.style.display = ftin ? 'flex' : 'none';
+    if (ftin) {
+      if (h > 0) { var ti = Math.round(h / 2.54 * 10) / 10, ft = Math.floor(ti / 12 + 1e-9), inch = Math.round((ti - ft * 12) * 10) / 10; if (inch >= 12) { ft += 1; inch = 0; } $('#htft').value = ft; $('#htin').value = inch; }
+      else { $('#htft').value = ''; $('#htin').value = ''; }
+    } else $('#height').value = S.height;
+    $('#weight').value = (WU === 'lb' && w > 0) ? rU(w * 2.2046226, 1) : S.weight;
+    $('#weight').min = WU === 'lb' ? '66' : '30'; $('#weight').max = WU === 'lb' ? '550' : '250';
+    $('#htlbl').textContent = 'Height (' + (ftin ? 'ft / in' : 'cm') + '), for 6MWT predicted';
+    $('#wtlbl').textContent = 'Weight (' + WU + '), for 6MWT predicted';
+    document.querySelectorAll('[data-hu]').forEach(function(b){ b.setAttribute('aria-pressed', String(b.getAttribute('data-hu') === HU)); });
+    document.querySelectorAll('[data-wu]').forEach(function(b){ b.setAttribute('aria-pressed', String(b.getAttribute('data-wu') === WU)); });
+  }
+  function readFtIn(){
+    var f = $('#htft').value, i = $('#htin').value;
+    if (f === '' && i === '') { S.height = ''; return; }
+    var cm = ((parseFloat(f) || 0) * 12 + (parseFloat(i) || 0)) * 2.54;
+    S.height = cm > 0 ? rU(cm, 2) : '';
+  }
   $('#height').addEventListener('input', function(e){ S.height = e.target.value; renderSummary(); });
-  $('#weight').addEventListener('input', function(e){ S.weight = e.target.value; renderSummary(); });
+  $('#htft').addEventListener('input', function(){ readFtIn(); renderSummary(); });
+  $('#htin').addEventListener('input', function(){ readFtIn(); renderSummary(); });
+  $('#weight').addEventListener('input', function(e){
+    var v = e.target.value;
+    if (WU === 'lb') { var n = parseFloat(v); S.weight = n > 0 ? rU(n / 2.2046226, 2) : ''; } else S.weight = v;
+    renderSummary();
+  });
+  document.querySelectorAll('[data-hu]').forEach(function(b){ b.addEventListener('click', function(){
+    HU = b.getAttribute('data-hu'); try { localStorage.setItem('fmts.hu', HU); } catch (e) {} syncHW(); }); });
+  document.querySelectorAll('[data-wu]').forEach(function(b){ b.addEventListener('click', function(){
+    WU = b.getAttribute('data-wu'); try { localStorage.setItem('fmts.wu', WU); } catch (e) {} syncHW(); }); });
   $('#extra').addEventListener('input', function(){ renderSummary(); });
   $('#device').addEventListener('input', function(e){ S.device = e.target.value; renderSummary(); });
   document.querySelectorAll('[data-sex]').forEach(function(b){
@@ -1853,22 +2357,22 @@
   function snapHas(d, k){
     var v = d[k]; if (!v) return false;
     if (k === 'mwt') return true;
-    if (k === 'fsb') return v.some(function(x){ return x !== null; });
-    if (k === 'abc' || k === 'fesi' || k === 'sfesi') return v.some(function(o){ return o.a !== null; });
+    if (k === 'fsb' || k === 'sppb') return v.some(function(x){ return x !== null; });
+    if (k === 'abc' || k === 'fesi' || k === 'sfesi' || k === 'hipext') return v.some(function(o){ return o.a !== null; });
     if (k === 'ctsib' || k === 'sls') return v.some(function(r){ return r.some(function(x){ return x !== null; }); });
-    if (k === 'fab' || k === 'fga' || k === 'dgi' || k === 'berg' || k === 'fist' || k === 'bb') return v.some(function(o){ return o.a !== null; });
+    if (k === 'fab' || k === 'fga' || k === 'dgi' || k === 'berg' || k === 'fist' || k === 'mini' || k === 'bb') return v.some(function(o){ return o.a !== null; });
     return v.length > 0;
   }
   function syncInputs(){
-    $('#age').value = S.age; $('#height').value = S.height; $('#weight').value = S.weight; $('#device').value = S.device;
+    $('#age').value = S.age; $('#device').value = S.device; syncHW();
     $('#code').value = S.code; $('#visit').value = S.visit;
     document.querySelectorAll('[data-sex]').forEach(function(x){ x.setAttribute('aria-pressed', String(x.getAttribute('data-sex') === S.sex)); });
   }
   function loadState(d){
     var b = blankData();
-    resetTimer(); cdStop(); mReset();
+    resetTimer(); cdStop(); mReset(); paceStop();
     SNAP_KEYS.forEach(function(k){ S[k] = JSON.parse(JSON.stringify(d && d[k] !== undefined ? d[k] : b[k])); });
-    S.active = 'tug'; S.gaitMode = 'comfortable'; S.cogNum = 0; S.ctSel = [0,0]; S.slsSel = [0,0]; S.fsbSel = 0; S.side = {}; S.sign = {};
+    S.active = 'tug'; S.gaitMode = 'comfortable'; S.cogNum = 0; S.ctSel = [0,0]; S.slsSel = [0,0]; S.fsbSel = 0; S.sppbSel = 0; S.bbSel = 0; S.bbTime = [null,null,null,null,null,null,null,null]; S.sppbNo = false; S.fsbNo = false; S.sppbNo2 = false; S.stsNo = false; S.side = {}; S.sign = {};
     $('#extra').value = (d && d.extra) || '';
     $('#copystatus').textContent = ''; $('#savestatus').textContent = '';
     syncInputs(); refresh();
@@ -1967,7 +2471,9 @@
       if (v === undefined) continue;
       if (k === 'mwt') { if (v !== null && typeof v !== 'object') return false; if (v && !(isFinite(v.d))) return false; continue; }
       if (k === 'mwtForm') { if (!v || typeof v !== 'object') return false; continue; }
+      if (k === 'sppb') { if (!Array.isArray(v) || (v.length !== 9 && v.length !== 10) || !v.every(function(x){ return x === null || (isFinite(x) && x >= 0 && x <= 600); }) || [6].some(function(i){ return v[i] !== null && v[i] !== 0 && v[i] !== 1; }) || [7,8].some(function(i){ return v[i] !== null && v[i] !== 1; }) || (v[9] !== undefined && v[9] !== null && v[9] !== 3)) return false; continue; }
       if (k === 'fsb') { if (!Array.isArray(v) || v.length !== 4 || !v.every(function(x){ return x === null || isFinite(x); })) return false; continue; }
+      if (k === 'hipext') { if (!Array.isArray(v) || v.length !== 2 || !v.every(function(o){ return o && (o.a === null || [2,3,4,5].indexOf(o.a) >= 0); })) return false; continue; }
       if (k === 'abc' || k === 'fesi' || k === 'sfesi') {
         var lo = k === 'abc' ? 0 : 1, hi = k === 'abc' ? 100 : 4;
         if (!Array.isArray(v) || v.length !== bv.length || !v.every(function(o){ return o && (o.a === null || (isFinite(o.a) && o.a >= lo && o.a <= hi)); })) return false;
@@ -1977,9 +2483,9 @@
       if (!Array.isArray(bv)) { if (typeof v !== typeof bv) return false; continue; }
       if (k === 'ctsib' || k === 'sls') {
         if (v.length !== 4 || !v.every(function(r){ return Array.isArray(r) && r.length === 3 && r.every(function(x){ return x === null || isFinite(x); }); })) return false;
-      } else if (k === 'fab' || k === 'fga' || k === 'dgi' || k === 'berg' || k === 'fist' || k === 'bb') {
+      } else if (k === 'fab' || k === 'fga' || k === 'dgi' || k === 'berg' || k === 'fist' || k === 'mini' || k === 'bb') {
         if (v.length !== bv.length || !v.every(function(o){ return o && (o.a === null || (isFinite(o.a) && o.a >= 0 && o.a <= 4)); })) return false;
-      } else if (!v.every(function(t){ return t && isFinite(t.v) && (t.d === undefined || isFinite(t.d)) && (t.side === undefined || t.side === 0 || t.side === 1) && (t.mode === undefined || t.mode === 'comfortable' || t.mode === 'fast'); })) return false;
+      } else if (!v.every(function(t){ return t && isFinite(t.v) && (t.d === undefined || isFinite(t.d)) && (t.side === undefined || t.side === 0 || t.side === 1) && (t.mode === undefined || t.mode === 'comfortable' || t.mode === 'fast') && (t.unit === undefined || ['kg','lb','N'].indexOf(t.unit) >= 0) && (t.raw === undefined || isFinite(t.raw)); })) return false;
     }
     if (d.sex !== undefined && ['', 'M', 'F'].indexOf(d.sex) < 0) return false;
     if (d.code !== undefined && !/^[A-Z]{0,2}$/.test(d.code)) return false;
@@ -2049,110 +2555,6 @@
   baseline = snapStr();
 
   refresh();
-})();
-</script>
-<script>
-/* ===== Usage counts (GoatCounter) =====
-   Counts how often each test tab is opened and used. Nothing entered, selected or recorded is sent.
-   Only these event names are ever sent, each once per page load:
-     functional-mobility-tests/tab/<test>/opened   a test tab was shown
-     functional-mobility-tests/tab/<test>/used     something was entered or tapped on that test's panel
-     functional-mobility-tests/used                the first use of any test panel
-   <test> is the short test key already built into the page (for example "tug").
-   A small line at the bottom of the page shows the public totals (Page views, Times used).
-   Set CODE to "" to turn counting off. Counting is skipped when the browser sends Do Not Track. */
-(function () {
-  var CODE = "KenMillerDPT";
-  var CALCULATOR = "functional-mobility-tests";
-
-  var dnt = navigator.doNotTrack === "1" || window.doNotTrack === "1";
-  if (!CODE) return;
-  var counting = !dnt;
-
-  var queue = [], seen = {};
-  function send(name) {
-    try { window.goatcounter.count({ path: name, title: name, event: true }); } catch (e) {}
-  }
-  function track(name) {
-    var ev = CALCULATOR + "/" + name;
-    if (!counting || seen[ev]) return;
-    seen[ev] = true;
-    if (window.goatcounter && typeof window.goatcounter.count === "function") send(ev);
-    else queue.push(ev);
-  }
-
-  var gc = document.createElement("script");
-  gc.async = true;
-  gc.src = "https://gc.zgo.at/count.js";
-  gc.setAttribute("data-goatcounter", "https://" + CODE + ".goatcounter.com/count");
-  gc.onload = function () { while (queue.length) send(queue.shift()); showTally(); };
-  if (counting) document.head.appendChild(gc); else showTally();
-
-  // Visible tally. Reads the public counts back from GoatCounter and shows them at the bottom of the page.
-  // A number is shown only when GoatCounter returns one, so the line stays hidden if the setting is off.
-  function readCount(path, done) {
-    try {
-      var x = new XMLHttpRequest();
-      x.open("GET", "https://" + CODE + ".goatcounter.com/counter/" + encodeURIComponent(path) + ".json");
-      x.onload = function () {
-        var n = null;
-        try { if (x.status === 200) n = parseInt(String(JSON.parse(x.responseText).count).replace(/[^0-9]/g, ""), 10); } catch (e) {}
-        done(n > 0 ? n : null);
-      };
-      x.onerror = function () { done(null); };
-      x.send();
-    } catch (e) { done(null); }
-  }
-  function showTally() {
-    var path = location.pathname;
-    try { if (window.goatcounter && window.goatcounter.get_data) path = window.goatcounter.get_data().p || path; } catch (e) {}
-    var views = null, uses = null, pending = 2;
-    function finish() {
-      if (--pending) return;
-      var parts = [];
-      if (views) parts.push("Page views: " + views.toLocaleString("en-US"));
-      if (uses) parts.push("Times used: " + uses.toLocaleString("en-US"));
-      if (!parts.length) return;
-      var box = document.createElement("p");
-      box.className = "ct-tally";
-      box.style.cssText = "margin:18px 0 6px;text-align:center;font-size:13px;opacity:.8";
-      box.textContent = parts.join("  \u00b7  ");
-      (document.querySelector("main") || document.body).appendChild(box);
-    }
-    readCount(path, function (n) { views = n; finish(); });
-    readCount(CALCULATOR + "/used", function (n) { uses = n; finish(); });
-  }
-
-  // Only plain test keys are allowed into an event name.
-  function key(el) {
-    var k = el && el.getAttribute ? el.getAttribute("data-k") : "";
-    return /^[a-z0-9_-]{1,30}$/i.test(k || "") ? k.toLowerCase() : "";
-  }
-  function activeKey() { return key(document.querySelector('#tabs .tab[aria-selected="true"]')); }
-
-  // Tab shown: the one open at load, then each tab the user taps.
-  var first = activeKey();
-  if (first) track("tab/" + first + "/opened");
-  var tabs = document.getElementById("tabs");
-  if (tabs) tabs.addEventListener("click", function (e) {
-    var b = e.target && e.target.closest ? e.target.closest(".tab") : null;
-    if (!b || b.disabled) return;
-    var k = key(b);
-    if (k) track("tab/" + k + "/opened");
-  }, true);
-
-  // Test panel used: capture phase, so it runs before the page changes the active tab.
-  var panel = document.getElementById("panel");
-  function onUse(e) {
-    if (e.type === "click") {
-      var t = e.target;
-      if (!t || !t.closest || !t.closest("button, [data-score], [data-gmode]")) return;
-    }
-    var k = activeKey();
-    track("used");
-    if (k) track("tab/" + k + "/used");
-  }
-  if (panel) ["click", "input", "change"].forEach(function (type) { panel.addEventListener(type, onUse, true); });
 })();
 </script>
 </body>
